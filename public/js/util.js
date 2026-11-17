@@ -106,7 +106,7 @@ export const pct = (a, b) => (b > 0 ? clamp(a / b, 0, 1) : 0);
 
 export function targetLabel(item, ex) {
   const mode = item.mode || ex?.mode || 'reps';
-  const unit = mode === 'reps' ? '次' : mode === 'seconds' ? '秒' : mode === 'minutes' ? '分钟' : ex?.unit || '';
+  const unit = MODE_UNIT[mode] || ex?.unit || '';
   const sets = num(item.sets, 1);
   if (mode === 'max') return `${sets} 组 × 尽力`;
   const min = num(item.min, ex?.min ?? 0);

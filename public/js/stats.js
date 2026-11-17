@@ -1,5 +1,5 @@
 /* DayTrace — 派生数据：当日解析、完成度、月度统计、连续天数、成就 */
-import { addDays, dateKey, monthMatrix, num, parseKey, weekdayIndex } from './util.js';
+import { addDays, dateKey, MODE_UNIT, monthMatrix, num, parseKey, weekdayIndex } from './util.js';
 
 export const blankLog = () => ({ meals: {}, items: {}, extra: [], rpe: 0, note: '', updatedAt: 0 });
 
@@ -15,8 +15,9 @@ export function ensureLog(state, key) {
 
 export const exMap = (state) => Object.fromEntries((state.exercises || []).map((e) => [e.id, e]));
 
-const unitOf = (mode, ex) =>
-  mode === 'seconds' ? '秒' : mode === 'minutes' ? '分钟' : mode === 'distance' ? '公里' : ex?.unit || '次';
+/** 单位永远由计数方式推导，不采信动作库/历史记录里的冗余 unit 字段，
+ *  否则计划项覆盖动作库默认方式（如把“按秒”的静蹲改成“按次数”）时会显示错误单位。 */
+const unitOf = (mode) => MODE_UNIT[mode] || '次';
 
 export function resolveDay(state, key) {
   const date = parseKey(key);
@@ -61,6 +62,7 @@ export function resolveDay(state, key) {
   for (const [id, rec] of Object.entries(loggedItems)) {
     if (items.some((i) => i.itemId === id)) continue;
     const ex = map[rec.exId];
+    const mode = rec.mode || ex?.mode || 'reps';
     items.push({
       id,
       itemId: id,
@@ -68,10 +70,10 @@ export function resolveDay(state, key) {
       name: rec.name || ex?.name || '已删除动作',
       type: rec.type || ex?.type || 'strength',
       color: rec.color || ex?.color || '#6B7F79',
-      mode: rec.mode || ex?.mode || 'reps',
-      unit: rec.unit || unitOf(rec.mode, ex),
+      mode,
+      unit: unitOf(mode),
       target: rec.target || { min: 0, max: 0 },
-      rest: num(ex?.rest, 60),
+      rest: num(rec.rest, num(ex?.rest, 60)),
       note: ex?.note || '',
       sets: (rec.sets || []).map((s) => ({ v: num(s.v), done: Boolean(s.done) })),
       extra: false,
@@ -80,6 +82,7 @@ export function resolveDay(state, key) {
   }
   for (const rec of log?.extra || []) {
     const ex = map[rec.exId];
+    const mode = rec.mode || ex?.mode || 'reps';
     items.push({
       id: rec.id,
       itemId: rec.id,
@@ -87,10 +90,10 @@ export function resolveDay(state, key) {
       name: rec.name || ex?.name || '加练',
       type: rec.type || ex?.type || 'strength',
       color: rec.color || ex?.color || '#F2A03D',
-      mode: rec.mode || ex?.mode || 'reps',
-      unit: rec.unit || unitOf(rec.mode, ex),
+      mode,
+      unit: unitOf(mode),
       target: rec.target || { min: 0, max: 0 },
-      rest: num(ex?.rest, 60),
+      rest: num(rec.rest, num(ex?.rest, 60)),
       note: '',
       sets: (rec.sets || []).map((s) => ({ v: num(s.v), done: Boolean(s.done) })),
       extra: true,
@@ -160,11 +163,13 @@ export function summarize(day) {
       const v = num(s.v);
       if (it.mode === 'minutes') {
         if (it.type !== 'strength') cardioMinutes += v;
+        else strengthSeconds += v * 60;
       } else if (it.mode === 'seconds') {
         if (it.type !== 'strength') cardioMinutes += v / 60;
         else strengthSeconds += v;
       }
-      const bucket = (perExercise[it.exId] ||= {
+      // 按 exId + 单位分桶：同一动作以不同方式打卡（次数 / 秒 / 分钟）时不能把数值混加
+      const bucket = (perExercise[`${it.exId}|${it.unit}`] ||= {
         exId: it.exId,
         name: it.name,
         color: it.color,
@@ -260,7 +265,8 @@ export function monthStats(state, year, month) {
     weekday[wd].planned += d.plannedUnits;
     if (d.active) weekday[wd].days += 1;
     for (const ex of Object.values(d.perExercise)) {
-      const b = (perExercise[ex.exId] ||= { ...ex });
+      // 初始 value/sets 必须为 0 再累加，否则首日的量会被计算两次
+      const b = (perExercise[`${ex.exId}|${ex.unit}`] ||= { ...ex, value: 0, sets: 0 });
       b.value += ex.value;
       b.sets += ex.sets;
     }
@@ -304,7 +310,7 @@ export function rangeTotals(state, keys) {
     minutes += s.totalMinutes;
     sets += s.strengthSets;
     for (const ex of Object.values(s.perExercise)) {
-      const b = (perExercise[ex.exId] ||= { ...ex });
+      const b = (perExercise[`${ex.exId}|${ex.unit}`] ||= { ...ex, value: 0, sets: 0 });
       b.value += ex.value;
       b.sets += ex.sets;
     }
@@ -350,7 +356,7 @@ export function achievements(state) {
   const { current, best } = streakInfo(state);
   const allKeys = Object.keys(state.logs || {});
   const all = rangeTotals(state, allKeys);
-  const pushups = all.perExercise['ex_pushup']?.value || 0;
+  const pushups = all.perExercise[`ex_pushup|${MODE_UNIT.reps}`]?.value || 0;
   const list = [
     { id: 'streak7', name: '七日不辍', desc: '连续打卡 7 天', value: best, target: 7, icon: 'flame', color: 'var(--coral)' },
     { id: 'streak21', name: '习惯成形', desc: '连续打卡 21 天', value: best, target: 21, icon: 'bolt', color: 'var(--amber)' },

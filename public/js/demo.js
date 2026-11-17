@@ -87,6 +87,7 @@ export function buildDemoLogs(state, days = 84) {
           mode,
           unit,
           target: { min: lo, max: hi },
+          rest: Number(item.rest ?? ex.rest ?? 0),
           sets: arr,
           ts: date.getTime(),
         };
@@ -102,7 +103,8 @@ export function buildDemoLogs(state, days = 84) {
           type: ex.type,
           color: ex.color,
           mode: ex.mode,
-          unit: '秒',
+          unit: ex.mode === 'seconds' ? '秒' : ex.mode === 'minutes' ? '分钟' : '次',
+          rest: Number(ex.rest ?? 0),
           sets: [
             { v: 30, done: true },
             { v: 25, done: true },

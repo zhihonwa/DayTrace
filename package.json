@@ -10,7 +10,7 @@
     "deploy": "wrangler pages deploy public --project-name daytrace",
     "kv:create": "wrangler kv namespace create DAYTRACE_KV",
     "secret": "wrangler pages secret put DAYTRACE_PASSWORD --project-name daytrace",
-    "test": "node tests/smoke.mjs"
+    "test": "node tests/logic.mjs && node tests/smoke.mjs"
   },
   "devDependencies": {
 

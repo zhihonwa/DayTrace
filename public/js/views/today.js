@@ -55,6 +55,7 @@ function writeItem(state, key, item, sets) {
     mode: item.mode,
     unit: item.unit,
     target: item.target,
+    rest: item.rest,
     sets,
     ts: Date.now(),
   };
@@ -715,7 +716,7 @@ function bind(root) {
             } else {
               log.items[it.itemId] = {
                 exId: it.exId, name: it.name, type: it.type, color: it.color,
-                mode: it.mode, unit: it.unit, target: it.target, sets, ts: Date.now(),
+                mode: it.mode, unit: it.unit, target: it.target, rest: it.rest, sets, ts: Date.now(),
               };
             }
           }
@@ -851,6 +852,7 @@ function addExtra(ex, sets) {
       mode: ex.mode,
       unit: ex.mode === 'seconds' ? '秒' : ex.mode === 'minutes' ? '分钟' : '次',
       target: { min: num(ex.min), max: num(ex.max) },
+      rest: num(ex.rest, 0),
       sets,
       ts: Date.now(),
     });

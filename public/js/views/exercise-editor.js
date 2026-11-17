@@ -1,5 +1,5 @@
 /* DayTrace — 动作编辑 / 选择（计划页与今日页共用） */
-import { esc, uid, num } from '../util.js';
+import { esc, uid, num, MODE_UNIT } from '../util.js';
 import { icon } from '../icons.js';
 import { openModal, toast } from '../components.js';
 import { store } from '../store.js';
@@ -71,7 +71,7 @@ export function openExerciseEditor({ exercise = null, onSave, onDelete } = {}) {
   let color = ex.color;
   const modal = openModal({
     title: isNew ? '新增运动' : `编辑「${ex.name}」`,
-    subtitle: '动作库中的改动会同步到使用它的计划项',
+    subtitle: '动作库是之后新增计划项的默认值；已有计划项保留各自的设置',
     body,
     size: 'md',
     actions: [
@@ -141,7 +141,7 @@ export function openExercisePicker({ onPick, title = '添加动作', allowCreate
       .map(
         (e) => `<button type="button" class="picker-item" data-pick="${esc(e.id)}">
             <b><span class="dot" style="background:${esc(e.color)};margin-right:6px"></span>${esc(e.name)}</b>
-            <span>${e.sets} 组 · ${e.mode === 'max' ? '尽力' : `${e.min}–${e.max} ${esc(e.unit || '')}`} · ${
+            <span>${e.sets} 组 · ${e.mode === 'max' ? '尽力' : `${e.min}–${e.max} ${esc(MODE_UNIT[e.mode] || e.unit || '')}`} · ${
           TYPES.find((t) => t.id === e.type)?.label || ''
         }</span>
           </button>`,
