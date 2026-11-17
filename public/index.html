@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DayTrace · 每日运动轨迹</title>
+    <meta name="description" content="DayTrace — 密码保护的私人运动计划与打卡：定制周计划、餐后有氧与力量打卡、月历回溯与月度统计。" />
+    <meta name="theme-color" content="#0f3d33" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script>
+      // 先落主题，避免闪白（默认浅色，仅在设置中显式选择深色时生效）
+      try {
+        if (localStorage.getItem('daytrace.theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div class="bg-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="bg-grain" aria-hidden="true"></div>
+
+    <!-- 启动 -->
+    <div class="boot" id="boot">
+      <div class="boot-inner">
+        <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="bg1" x1="0" y1="48" x2="48" y2="0">
+              <stop offset="0" stop-color="#12A594" /><stop offset=".55" stop-color="#8FD14F" /><stop offset="1" stop-color="#F2A03D" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="44" height="44" rx="14" fill="url(#bg1)" />
+          <path d="M10 32c4.5 0 5.5-16 10-16s5.5 12 10 12 4-6 8-6" stroke="#0B2B25" stroke-width="3.2" stroke-linecap="round" fill="none" opacity=".92" />
+          <circle cx="34" cy="28" r="3.4" fill="#0B2B25" />
+        </svg>
+        <div class="boot-bar"><i></i></div>
+        <p class="muted" style="font-size: 12.5px; letter-spacing: 0.14em">DAYTRACE 正在唤醒</p>
+      </div>
+    </div>
+
+    <!-- 密码门 -->
+    <section class="lock hide" id="lock">
+      <div class="lock-brand">
+        <div class="lock-logo">
+          <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="bg2" x1="0" y1="48" x2="48" y2="0">
+                <stop offset="0" stop-color="#12A594" /><stop offset=".55" stop-color="#8FD14F" /><stop offset="1" stop-color="#F2A03D" />
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="44" height="44" rx="14" fill="url(#bg2)" />
+            <path d="M10 32c4.5 0 5.5-16 10-16s5.5 12 10 12 4-6 8-6" stroke="#0B2B25" stroke-width="3.2" stroke-linecap="round" fill="none" opacity=".92" />
+            <circle cx="34" cy="28" r="3.4" fill="#0B2B25" />
+          </svg>
+          <b>DayTrace</b>
+        </div>
+        <div>
+          <p class="eyebrow" style="color: rgba(255, 255, 255, 0.6)">Daily movement journal</p>
+          <h1 class="lock-headline">把每一次坚持，<br />都留成<em>痕迹</em>。</h1>
+          <p class="lock-desc">
+            餐后走够 20 分钟，力量做完那三组。DayTrace 把计划、打卡与回溯放在同一页，
+            让「今天练了什么」一目了然。
+          </p>
+          <div class="lock-points">
+            <div class="lock-point">
+              <span class="lp-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M7 9h7M7 13h10M7 17h5"/></svg></span>
+              <span><b>计划随时改</b><br />周计划、动作、组次与餐后有氧目标，全部可编辑。</span>
+            </div>
+            <div class="lock-point">
+              <span class="lp-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+              <span><b>三餐后 + 每一组</b><br />分钟数、次数、秒数逐项记录，组间休息自带计时。</span>
+            </div>
+            <div class="lock-point">
+              <span class="lp-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+              <span><b>月历与统计</b><br />热力图、趋势、动作累计与连续天数，进步看得见。</span>
+            </div>
+          </div>
+        </div>
+        <p class="lock-foot">Cloudflare Pages · Functions · KV ｜ 数据只属于你</p>
+        <svg class="lock-trace" viewBox="0 0 200 120" fill="none" aria-hidden="true">
+          <path d="M0 100C30 100 30 20 60 20s30 70 60 70 30-50 60-50 20 10 20 10" stroke="#9FE8B8" stroke-width="3" />
+        </svg>
+      </div>
+
+      <div class="lock-panel">
+        <form class="lock-card" id="lock-form" autocomplete="off">
+          <div>
+            <p class="eyebrow">Protected space</p>
+            <h2>输入访问密码</h2>
+            <p class="sub">这个空间只对你开放，验证后 30 天内免密进入。</p>
+          </div>
+          <div class="pw-wrap">
+            <input id="pw" type="password" name="password" placeholder="••••••••" autocomplete="current-password"
+              aria-label="访问密码" required />
+            <button class="pw-toggle" type="button" id="pw-toggle" aria-label="显示密码">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+            </button>
+          </div>
+          <div class="lock-error" id="lock-error" role="alert"></div>
+          <button class="btn primary block" type="submit" id="lock-submit" style="padding: 13px 18px; font-size: 15px">
+            进入 DayTrace
+          </button>
+          <div class="lock-hint" id="lock-hint">
+            首次部署请先在 Cloudflare Pages 项目中设置环境变量 <code>DAYTRACE_PASSWORD</code>，
+            并绑定 KV 命名空间 <code>DAYTRACE_KV</code>。
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 应用 -->
+    <div id="app" class="hide">
+      <header class="topbar" id="topbar"></header>
+      <main class="shell"><div id="view"></div></main>
+    </div>
+
+    <div class="timer-dock" id="timer-dock"></div>
+    <div id="drawer-root"></div>
+    <div id="modal-root"></div>
+    <div id="toast-root"></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>

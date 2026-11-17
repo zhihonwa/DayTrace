@@ -1,0 +1,19 @@
+# DayTrace — Cloudflare Pages 配置
+# 部署前：
+#   1) npx wrangler login
+#   2) npx wrangler kv namespace create DAYTRACE_KV      → 把返回的 id 填到下面
+#   3) npx wrangler kv namespace create DAYTRACE_KV --preview → 填 preview_id
+#   4) npx wrangler pages secret put DAYTRACE_PASSWORD --project-name daytrace
+#   5) npm run deploy
+name = "daytrace"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "public"
+
+[[kv_namespaces]]
+binding = "DAYTRACE_KV"
+id = "03a273983662475fb06ea5e40528c504"
+preview_id = "2bfc9cafc001490db5895deaeb3abb6d"
+
+# 初始访问密码请用 secret 写入（不要提交到仓库）：
+#   npx wrangler pages secret put DAYTRACE_PASSWORD --project-name daytrace
+# 可选变量：SESSION_SECRET（会话签名）、DAYTRACE_HINT（登录页提示，生产建议留空）

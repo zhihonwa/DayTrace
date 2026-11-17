@@ -1,0 +1,19 @@
+{
+  "name": "daytrace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DayTrace — 密码保护的个人运动计划与打卡应用（Cloudflare Pages + Functions + KV）",
+  "type": "module",
+  "scripts": {
+    "dev": "node server/dev.mjs",
+    "dev:cf": "wrangler pages dev public --kv DAYTRACE_KV --ip 0.0.0.0 --port 8788",
+    "deploy": "wrangler pages deploy public --project-name daytrace",
+    "kv:create": "wrangler kv namespace create DAYTRACE_KV",
+    "secret": "wrangler pages secret put DAYTRACE_PASSWORD --project-name daytrace",
+    "test": "node tests/smoke.mjs"
+  },
+  "devDependencies": {
+
+    "wrangler": "4.160.0"
+  }
+}
