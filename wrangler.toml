@@ -11,8 +11,8 @@ pages_build_output_dir = "public"
 
 [[kv_namespaces]]
 binding = "DAYTRACE_KV"
-id = "03a273983662475fb06ea5e40528c504"
-preview_id = "2bfc9cafc001490db5895deaeb3abb6d"
+id = "74186616a37d4b62a5eec84bf7d16230"
+preview_id = "74186616a37d4b62a5eec84bf7d16230"
 
 # 初始访问密码请用 secret 写入（不要提交到仓库）：
 #   npx wrangler pages secret put DAYTRACE_PASSWORD --project-name daytrace
