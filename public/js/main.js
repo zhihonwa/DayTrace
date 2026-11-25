@@ -12,7 +12,7 @@ import * as statsView from './views/stats.js';
 import { applyTheme, openSettings } from './views/settings.js';
 
 const VIEWS = {
-  today: { mod: todayView, label: '今日', icon: 'today' },
+  today: { mod: todayView, label: '打卡', icon: 'today' },
   plan: { mod: planView, label: '计划', icon: 'plan' },
   calendar: { mod: calendarView, label: '月历', icon: 'calendar' },
   stats: { mod: statsView, label: '统计', icon: 'chart' },

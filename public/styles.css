@@ -358,7 +358,8 @@ main.shell {
   mix-blend-mode: overlay;
 }
 .hero-grid { display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: center; position: relative; z-index: 1; }
-.hero-date { display: flex; align-items: baseline; gap: 10px; }
+.hero-date { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.hero-date .hero-history { margin-left: auto; align-self: center; }
 .hero-day { font-size: clamp(40px, 7vw, 60px); font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 .hero-month { font-size: 15px; opacity: 0.8; font-weight: 600; }
 .hero-title { font-size: 20px; font-weight: 700; margin-top: 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -377,17 +378,18 @@ main.shell {
 
 /* ---------- 餐后有氧 ---------- */
 .meal-row {
-  display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 12px; align-items: center;
   padding: 12px; border-radius: 16px; border: 1px solid var(--line-2); background: var(--surface-2);
   transition: all 0.22s var(--ease); margin-bottom: 10px;
 }
+.meal-main { min-width: 0; }
 .meal-row:last-child { margin-bottom: 0; }
 .meal-row.done { background: linear-gradient(100deg, rgba(124, 192, 67, 0.16), rgba(18, 165, 148, 0.1)); border-color: rgba(18, 165, 148, 0.32); }
 .meal-ico { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); color: var(--amber); flex: none; }
 .meal-row.done .meal-ico { background: linear-gradient(135deg, var(--teal), var(--pine-2)); color: #fff; border-color: transparent; }
 .meal-name { font-weight: 700; font-size: 14.5px; }
 .meal-meta { font-size: 11.5px; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.meal-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.meal-inputs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 .meal-select { width: auto; min-width: 108px; padding: 6px 28px 6px 10px; font-size: 12.5px; border-radius: 999px; }
 .meal-check {
   width: 38px; height: 38px; border-radius: 13px; border: 1.5px solid var(--line); background: var(--surface);
@@ -423,8 +425,9 @@ main.shell {
 .set-chip:hover { border-color: rgba(18, 165, 148, 0.45); transform: translateY(-1px); }
 .set-chip.done { background: linear-gradient(135deg, rgba(18, 165, 148, 0.16), rgba(124, 192, 67, 0.14)); border-color: rgba(18, 165, 148, 0.42); }
 .set-idx { font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; }
-.set-input { width: 42px; border: 0; background: transparent; padding: 2px 0; font-weight: 750; font-size: 15px; text-align: center; font-variant-numeric: tabular-nums; }
-.set-input:focus { box-shadow: none; background: rgba(18, 165, 148, 0.1); border-radius: 6px; }
+/* 用 .set-chip .set-input 提高优先级，避免被全局 input[type=number] 的 width:100% / padding 覆盖 */
+.set-chip .set-input { width: 42px; border: 0; background: transparent; padding: 2px 0; font-weight: 750; font-size: 15px; text-align: center; font-variant-numeric: tabular-nums; }
+.set-chip .set-input:focus { box-shadow: none; background: rgba(18, 165, 148, 0.1); border-radius: 6px; }
 .set-unit { font-size: 11px; color: var(--muted); margin-left: -4px; }
 .set-toggle { width: 26px; height: 26px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--surface-2); display: grid; place-items: center; color: transparent; transition: all 0.18s var(--ease); flex: none; }
 .set-toggle:hover { border-color: var(--teal); color: rgba(18, 165, 148, 0.5); }
@@ -787,8 +790,19 @@ main.shell {
   .hero-stats { gap: 16px; }
   .card { padding: 15px; border-radius: 18px; }
   .week-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .meal-row { grid-template-columns: auto 1fr; }
-  .meal-controls { grid-column: 1 / -1; justify-content: flex-start; }
+  /* 移动端：标题与对勾同一行、右端对齐；运动方式与分钟数移到第二行 */
+  .meal-row { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 10px; }
+  .meal-ico { grid-column: 1; grid-row: 1; }
+  .meal-main { grid-column: 2; grid-row: 1; }
+  .meal-check { grid-column: 3; grid-row: 1; justify-self: end; align-self: start; margin-top: 1px; }
+  .meal-inputs { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; flex-wrap: nowrap; }
+  .meal-select { flex: 1 1 auto; min-width: 0; width: auto; }
+  .meal-inputs .stepper { flex: none; }
+  .meal-inputs .stepper input { width: 34px; }
+  .ex-item { padding: 12px; }
+  .ex-head { margin-bottom: 8px; }
+  .ex-item .ex-note { display: none; }
+  .ex-foot { margin-top: 8px; }
   .cal-grid, .cal-head { gap: 5px; }
   .cal-cell { padding: 5px; border-radius: 12px; aspect-ratio: 1 / 1.12; }
   .cal-num { font-size: 12.5px; }
@@ -806,7 +820,13 @@ main.shell {
   .ex-lib { grid-template-columns: 1fr; }
 }
 @media (max-width: 420px) {
-  .set-chip { min-width: calc(50% - 4px); }
+  /* 三组输入压缩到一行，使力量打卡项与餐后打卡项高度更接近 */
+  .set-grid { gap: 6px; flex-wrap: nowrap; }
+  .set-chip { flex: 1 1 0; min-width: 0; padding: 6px 5px 6px 7px; gap: 4px; }
+  .set-chip .set-input { width: 30px; font-size: 13.5px; }
+  .set-idx { font-size: 9.5px; }
+  .set-unit { font-size: 10px; margin-left: -2px; }
+  .set-toggle { width: 24px; height: 24px; }
   .hero-day { font-size: 42px; }
   .senior-quick { grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .sq-item b { font-size: 15px; }

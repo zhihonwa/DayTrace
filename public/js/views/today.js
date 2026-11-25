@@ -73,6 +73,7 @@ export function render(root) {
   const kind = KIND_META[day.kind] || KIND_META.rest;
   const rel = relDay(key);
   const meals = s.plan.meals;
+  const readonly = day.isPast;
 
   root.innerHTML = `<div class="view">
     ${
@@ -86,7 +87,7 @@ export function render(root) {
       <button class="icon-btn" data-action="date-next" aria-label="后一天">${icon('chevronRight', 18)}</button>
       <input class="date-input" type="date" value="${key}" data-action="date-pick" data-fkey="date" aria-label="选择日期" />
       <span class="muted" style="font-size:13px">${WEEKDAYS[day.weekday]}${rel ? ` · ${rel}` : ''}</span>
-      ${
+${
         day.isFuture
           ? `<span class="badge" style="background:rgba(47,107,255,.12);color:var(--info)">${icon('info', 13)}未来日期</span>`
           : ''
@@ -102,6 +103,7 @@ export function render(root) {
           <div class="hero-date">
             <span class="hero-day">${String(day.date.getDate()).padStart(2, '0')}</span>
             <span class="hero-month">${day.date.getMonth() + 1} 月 · ${WEEKDAYS[day.weekday]}</span>
+            ${day.isPast ? `<span class="badge hero-history">${icon('book', 13)}历史</span>` : ''}
           </div>
           <h2 class="hero-title">${esc(day.title || '自由训练')}
             <span class="badge">${icon(kind.icon, 13)}${esc(kind.label)}</span>
@@ -119,10 +121,10 @@ export function render(root) {
         </div>
       </div>
       <div class="hero-actions">
-        <button class="btn accent sm" data-action="complete-all">${icon('check', 16)}一键完成今天</button>
-        <button class="btn ghost sm" data-action="copy-yesterday">${icon('copy', 16)}照抄昨天</button>
-        <button class="btn ghost sm" data-action="goto-plan-day">${icon('plan', 16)}调整这天计划</button>
-        <button class="btn ghost sm" data-action="clear-day">${icon('reset', 16)}清空记录</button>
+        <button class="btn accent sm" data-action="complete-all" ${readonly ? 'disabled title="历史日期不可操作"' : ''}>${icon('check', 16)}一键完成今天</button>
+        <button class="btn ghost sm" data-action="copy-yesterday" ${readonly ? 'disabled title="历史日期不可操作"' : ''}>${icon('copy', 16)}照抄昨天</button>
+        <button class="btn ghost sm" data-action="goto-plan-day" ${readonly ? 'disabled title="历史日期不可操作"' : ''}>${icon('plan', 16)}调整这天计划</button>
+        <button class="btn ghost sm" data-action="clear-day" ${readonly ? 'disabled title="历史日期不可操作"' : ''}>${icon('reset', 16)}清空记录</button>
       </div>
     </section>
 
@@ -152,19 +154,19 @@ function mealCard(day, stats, meals) {
         <h3 class="card-title">${icon('sunrise', 18)}餐后有氧</h3>
         <p class="card-sub">每餐后 ${target} · ${esc(meals.activities.slice(0, 3).join(' / '))}</p>
       </div>
-      <span class="badge" style="background:rgba(124,192,67,.16);color:var(--lime)" data-paint="meal-count">${stats.mealDone}/${stats.mealPlanned} 餐</span>
+      <span class="badge" style="background:rgba(124,192,67,.16);color:var(--lime)" data-paint="meal-count">${stats.mealDone}/${stats.mealPlanned}</span>
     </div>
     ${day.meals
       .map(
         (m) => `<div class="meal-row ${m.done ? 'done' : ''}" data-meal="${esc(m.id)}">
         <div class="meal-ico">${icon(MEAL_ICON[m.id] || 'sun', 20)}</div>
-        <div>
+        <div class="meal-main">
           <div class="meal-name">${esc(m.label)}</div>
           <div class="meal-meta"><span>${esc(m.hint)}</span>${
           m.done ? `<span style="color:var(--teal);font-weight:700">已记录 ${m.minutes} 分钟</span>` : '<span>还没动一动</span>'
         }</div>
         </div>
-        <div class="meal-controls">
+        <div class="meal-inputs">
           <select class="meal-select" data-action="meal-activity" data-slot="${esc(m.id)}" data-fkey="act-${esc(m.id)}" aria-label="${esc(m.label)}运动方式">
             ${meals.activities
               .map((a) => `<option value="${esc(a)}" ${a === m.activity ? 'selected' : ''}>${esc(a)}</option>`)
@@ -176,8 +178,8 @@ function mealCard(day, stats, meals) {
             <button type="button" data-action="meal-step" data-slot="${esc(m.id)}" data-delta="5" aria-label="增加 5 分钟">${icon('plus', 15)}</button>
             <span class="unit">分钟</span>
           </div>
-          <button class="meal-check ${m.done ? 'on' : ''}" data-action="meal-toggle" data-slot="${esc(m.id)}" data-fkey="chk-${esc(m.id)}" aria-pressed="${m.done}" aria-label="标记${esc(m.label)}完成">${icon('check', 19)}</button>
         </div>
+        <button class="meal-check ${m.done ? 'on' : ''}" data-action="meal-toggle" data-slot="${esc(m.id)}" data-fkey="chk-${esc(m.id)}" aria-pressed="${m.done}" aria-label="标记${esc(m.label)}完成">${icon('check', 19)}</button>
       </div>`,
       )
       .join('')}
@@ -199,7 +201,7 @@ function trainingCard(day, stats) {
         <h3 class="card-title">${icon(kind.icon, 18)}今日训练</h3>
         <p class="card-sub">${esc(day.title)} · 已完成 <b data-paint="items-done">${stats.itemsDone}</b>/${stats.itemsPlanned} 个动作</p>
       </div>
-      <button class="btn ghost sm" data-action="goto-plan-day">${icon('edit', 15)}编辑</button>
+      <button class="btn ghost sm" data-action="goto-plan-day" ${day.isPast ? 'disabled title="历史日期不可操作"' : ''}>${icon('edit', 15)}编辑</button>
     </div>
     ${
       items.length
@@ -229,10 +231,9 @@ function itemBlock(it) {
     <div class="ex-head">
       <div class="grow">
         <div class="ex-name"><span class="dot" style="background:${esc(it.color)}"></span>${esc(it.name)}
-          ${it.extra ? '<span class="badge" style="background:rgba(242,160,61,.16);color:var(--warn)">加练</span>' : ''}
-          ${it.orphan ? '<span class="badge" style="background:rgba(107,127,121,.14);color:var(--muted)">历史</span>' : ''}
+${it.extra ? '<span class="badge" style="background:rgba(242,160,61,.16);color:var(--warn)">加练</span>' : ''}
         </div>
-        <div class="ex-target">${esc(targetTxt)}</div>
+        <div class="ex-target">${esc(targetTxt)} · <span data-paint="item-${esc(it.itemId)}">${doneCount}/${it.sets.length} 组</span></div>
         ${it.note ? `<div class="ex-note">${esc(it.note)}</div>` : ''}
       </div>
       <div class="ex-actions">
@@ -258,29 +259,25 @@ function itemBlock(it) {
         )
         .join('')}
     </div>
-    <div class="ex-foot">
-      <span data-paint="item-${esc(it.itemId)}">${doneCount}/${it.sets.length} 组已完成</span>
-      ${
-        it.mode === 'minutes'
-          ? `<div class="quick-mins">${[15, 20, 25, 30, 40]
-              .map(
-                (v) =>
-                  `<button class="chip tiny" data-action="quick-fill" data-item="${esc(it.itemId)}" data-value="${v}">${v} 分钟</button>`,
-              )
-              .join('')}</div>`
-          : ''
-      }
-      ${
-        it.mode === 'seconds'
-          ? `<div class="quick-mins">${[30, 40, 45, 50, 60]
-              .map(
-                (v) =>
-                  `<button class="chip tiny" data-action="quick-fill" data-item="${esc(it.itemId)}" data-value="${v}">${v} 秒</button>`,
-              )
-              .join('')}</div>`
-          : ''
-      }
-    </div>
+    ${
+      it.mode === 'minutes' || it.mode === 'seconds'
+        ? `<div class="ex-foot"><div class="quick-mins">${
+            it.mode === 'minutes'
+              ? [15, 20, 25, 30, 40]
+                  .map(
+                    (v) =>
+                      `<button class="chip tiny" data-action="quick-fill" data-item="${esc(it.itemId)}" data-value="${v}">${v} 分钟</button>`,
+                  )
+                  .join('')
+              : [30, 40, 45, 50, 60]
+                  .map(
+                    (v) =>
+                      `<button class="chip tiny" data-action="quick-fill" data-item="${esc(it.itemId)}" data-value="${v}">${v} 秒</button>`,
+                  )
+                  .join('')
+          }</div></div>`
+        : ''
+    }
   </div>`;
 }
 
@@ -383,7 +380,7 @@ function paint(root) {
     }
     if (numEl) numEl.innerHTML = `${Math.round(st.ratio * 100)}<tspan class="ring-pct">%</tspan>`;
   }
-  set('meal-count', `${st.mealDone}/${st.mealPlanned} 餐`);
+  set('meal-count', `${st.mealDone}/${st.mealPlanned}`);
   set('meal-mins', st.mealMinutes);
   bar('meal-bar', meals.min * Math.max(1, st.mealPlanned) ? st.mealMinutes / (meals.min * Math.max(1, st.mealPlanned)) : 0);
   set('items-done', st.itemsDone);
@@ -400,7 +397,7 @@ function paint(root) {
     const done = it.sets.filter((x) => x.done).length;
     el.classList.toggle('complete', done === it.sets.length && it.sets.length > 0);
     const foot = el.querySelector(`[data-paint="item-${CSS.escape(it.itemId)}"]`);
-    if (foot) foot.textContent = `${done}/${it.sets.length} 组已完成`;
+    if (foot) foot.textContent = `${done}/${it.sets.length} 组`;
     it.sets.forEach((sv, i) => {
       const chip = el.querySelector(`.set-chip[data-set="${i}"]`);
       if (!chip) return;
@@ -473,6 +470,7 @@ function bind(root) {
         location.hash = '#/calendar';
         break;
       case 'goto-plan-day':
+        if (getDay().isPast) break;
         store.ui.planDay = weekdayIndex(parseKey(key()));
         location.hash = '#/plan';
         break;
@@ -616,6 +614,7 @@ function bind(root) {
       }
       case 'complete-all': {
         const day = getDay();
+        if (day.isPast) break;
         store.checkpoint('一键完成');
         store.mutate((s) => {
           const log = ensureLog(s, key());
@@ -646,6 +645,7 @@ function bind(root) {
         break;
       }
       case 'copy-yesterday': {
+        if (getDay().isPast) break;
         const prevKey = dateKey(addDays(parseKey(key()), -1));
         const prev = resolveDay(store.state, prevKey);
         const prevStats = summarize(prev);
@@ -678,6 +678,7 @@ function bind(root) {
         break;
       }
       case 'clear-day': {
+        if (getDay().isPast) break;
         const ok = await confirmDialog({
           title: '清空这一天的记录？',
           message: `${key()} 的打卡、备注与加练都会被清除，计划本身不受影响。`,
