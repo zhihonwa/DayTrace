@@ -424,6 +424,8 @@ main.shell {
 }
 .set-chip:hover { border-color: rgba(18, 165, 148, 0.45); transform: translateY(-1px); }
 .set-chip.done { background: linear-gradient(135deg, rgba(18, 165, 148, 0.16), rgba(124, 192, 67, 0.14)); border-color: rgba(18, 165, 148, 0.42); }
+.set-chip.added { border-style: dashed; }
+.set-chip.added.done { border-style: solid; }
 .set-idx { font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; }
 /* 用 .set-chip .set-input 提高优先级，避免被全局 input[type=number] 的 width:100% / padding 覆盖 */
 .set-chip .set-input { width: 42px; border: 0; background: transparent; padding: 2px 0; font-weight: 750; font-size: 15px; text-align: center; font-variant-numeric: tabular-nums; }
@@ -803,6 +805,13 @@ main.shell {
   .ex-head { margin-bottom: 8px; }
   .ex-item .ex-note { display: none; }
   .ex-foot { margin-top: 8px; }
+  /* 组数输入按“容器宽度”自动换行：手机常见 3 组/行，窄屏 2 组/行，新增组自动换行 */
+  .set-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+  .set-chip { min-width: 0; padding: 5px 4px 5px 5px; gap: 3px; }
+  .set-chip .set-input { width: 26px; font-size: 13px; }
+  .set-idx { font-size: 9.5px; }
+  .set-unit { font-size: 9.5px; margin-left: -2px; }
+  .set-toggle { width: 22px; height: 22px; }
   .cal-grid, .cal-head { gap: 5px; }
   .cal-cell { padding: 5px; border-radius: 12px; aspect-ratio: 1 / 1.12; }
   .cal-num { font-size: 12.5px; }
@@ -820,13 +829,7 @@ main.shell {
   .ex-lib { grid-template-columns: 1fr; }
 }
 @media (max-width: 420px) {
-  /* 三组输入压缩到一行，使力量打卡项与餐后打卡项高度更接近 */
-  .set-grid { gap: 6px; flex-wrap: nowrap; }
-  .set-chip { flex: 1 1 0; min-width: 0; padding: 6px 5px 6px 7px; gap: 4px; }
-  .set-chip .set-input { width: 30px; font-size: 13.5px; }
-  .set-idx { font-size: 9.5px; }
-  .set-unit { font-size: 10px; margin-left: -2px; }
-  .set-toggle { width: 24px; height: 24px; }
+
   .hero-day { font-size: 42px; }
   .senior-quick { grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .sq-item b { font-size: 15px; }

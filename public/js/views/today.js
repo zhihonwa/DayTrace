@@ -25,6 +25,9 @@ import { ring } from '../charts.js';
 import { seniorCard } from '../suggestions.js';
 import { openExercisePicker } from './exercise-editor.js';
 
+const MAX_ADDED_SETS = 2;
+
+
 const RPE = [
   { v: 1, label: '很轻松' },
   { v: 2, label: '轻松' },
@@ -64,9 +67,36 @@ function writeItem(state, key, item, sets) {
 
 /* ---------------- 渲染 ---------------- */
 
+/* 每次进入打卡页清理上次遗留的“空白新增组”：只处理今天，只删未完成且未填值的空白新增组 */
+function cleanupUnusedAdded(state, key, root) {
+  if (key !== dateKey() || root.__cleanedAdded) return;
+  root.__cleanedAdded = true;
+  const log = state.logs?.[key];
+  if (!log?.items) return;
+  const planDay = state.plan.week[weekdayIndex(parseKey(key))];
+  if (!planDay?.items) return;
+  let changed = false;
+  for (const it of planDay.items) {
+    const rec = log.items[it.id];
+    if (!rec?.sets) continue;
+    const planned = Math.max(1, num(it.sets, 1));
+    if (rec.sets.length <= planned) continue;
+    const kept = rec.sets
+      .slice(0, planned)
+      .concat(rec.sets.slice(planned).filter((s) => s.done || num(s.v) > 0));
+    if (kept.length !== rec.sets.length) {
+      rec.sets = kept;
+      rec.ts = Date.now();
+      changed = true;
+    }
+  }
+  if (changed) store.mutate(() => {}, { silent: true });
+}
+
 export function render(root) {
   const s = store.state;
   const key = store.ui.date;
+  cleanupUnusedAdded(s, key, root);
   const day = resolveDay(s, key);
   const stats = summarize(day);
   const streak = streakInfo(s);
@@ -205,7 +235,7 @@ function trainingCard(day, stats) {
     </div>
     ${
       items.length
-        ? items.map((it) => itemBlock(it)).join('')
+        ? items.map((it) => itemBlock(it, day.isPast)).join('')
         : `<div class="rest-day">
             <div class="rest-ico">${icon('moon', 28)}</div>
             <h4>今天是恢复日</h4>
@@ -220,9 +250,25 @@ function trainingCard(day, stats) {
   </section>`;
 }
 
-function itemBlock(it) {
+function itemBlock(it, readonly) {
   const doneCount = it.sets.filter((x) => x.done).length;
   const complete = doneCount === it.sets.length && it.sets.length > 0;
+  const plannedSets = Math.max(0, num(it.plannedSets, it.sets.length));
+  const addedSets = Math.max(0, it.sets.length - plannedSets);
+  const canManage = !readonly && !it.extra && !it.orphan;
+  const manageBtns = it.extra
+    ? `<button class="icon-btn sm danger" data-action="extra-remove" data-item="${esc(it.itemId)}" title="删除加练" aria-label="删除加练">${icon('trash', 16)}</button>`
+    : canManage
+      ? `${
+          addedSets < MAX_ADDED_SETS
+            ? `<button class="icon-btn sm" data-action="item-add-set" data-item="${esc(it.itemId)}" title="今天多加一组" aria-label="今天多加一组">${icon('plus', 16)}</button>`
+            : ''
+        }${
+          addedSets > 0
+            ? `<button class="icon-btn sm" data-action="item-remove-set" data-item="${esc(it.itemId)}" title="移除最近新增的一组" aria-label="移除最近新增的一组">${icon('minus', 16)}</button>`
+            : ''
+        }`
+      : '';
   const targetTxt =
     it.mode === 'max'
       ? `${it.sets.length} 组 × 尽力`
@@ -231,24 +277,20 @@ function itemBlock(it) {
     <div class="ex-head">
       <div class="grow">
         <div class="ex-name"><span class="dot" style="background:${esc(it.color)}"></span>${esc(it.name)}
-${it.extra ? '<span class="badge" style="background:rgba(242,160,61,.16);color:var(--warn)">加练</span>' : ''}
+          ${it.extra ? '<span class="badge" style="background:rgba(242,160,61,.16);color:var(--warn)">加练</span>' : ''}
         </div>
         <div class="ex-target">${esc(targetTxt)} · <span data-paint="item-${esc(it.itemId)}">${doneCount}/${it.sets.length} 组</span></div>
         ${it.note ? `<div class="ex-note">${esc(it.note)}</div>` : ''}
       </div>
       <div class="ex-actions">
         <button class="icon-btn sm" data-action="item-all" data-item="${esc(it.itemId)}" title="全部标记完成" aria-label="全部标记完成">${icon('check', 16)}</button>
-        ${
-          it.extra
-            ? `<button class="icon-btn sm danger" data-action="extra-remove" data-item="${esc(it.itemId)}" title="删除加练" aria-label="删除加练">${icon('trash', 16)}</button>`
-            : `<button class="icon-btn sm" data-action="item-add-set" data-item="${esc(it.itemId)}" title="今天多加一组" aria-label="今天多加一组">${icon('plus', 16)}</button>`
-        }
+        ${manageBtns}
       </div>
     </div>
     <div class="set-grid">
       ${it.sets
         .map(
-          (set, i) => `<div class="set-chip ${set.done ? 'done' : ''}" data-set="${i}">
+          (set, i) => `<div class="set-chip ${set.done ? 'done' : ''} ${i >= plannedSets ? 'added' : ''}" data-set="${i}">
           <span class="set-idx">${i + 1}</span>
           <input class="set-input" type="number" min="0" max="9999" value="${set.v || ''}" placeholder="${
             it.mode === 'max' ? '尽力' : defaultValue(it, i)
@@ -548,11 +590,45 @@ function bind(root) {
       }
       case 'item-add-set': {
         const it = findItem(btn.dataset.item);
-        if (!it) break;
+        if (!it || getDay().isPast) break;
+        const planned = Math.max(0, num(it.plannedSets, it.sets.length));
+        if (it.sets.length - planned >= MAX_ADDED_SETS) {
+          toast(`每组最多新增 ${MAX_ADDED_SETS} 组`, { tone: 'danger', duration: 2400 });
+          break;
+        }
+        store.checkpoint(`为「${it.name}」多加一组`);
         const sets = [...it.sets.map((x) => ({ ...x })), { v: 0, done: false }];
         store.mutate((s) => writeItem(s, key(), it, sets), { silent: true });
         render(root);
-        toast(`已为「${it.name}」增加一组`, { duration: 2400 });
+        audio.play('check');
+        toast(`已为「${it.name}」新增一组`, {
+          duration: 2400,
+          action: '撤销',
+          onAction: () => {
+            store.undo();
+            render(root);
+          },
+        });
+        break;
+      }
+      case 'item-remove-set': {
+        const it = findItem(btn.dataset.item);
+        if (!it || getDay().isPast) break;
+        const planned = Math.max(0, num(it.plannedSets, it.sets.length));
+        if (it.sets.length <= planned) break;
+        store.checkpoint(`移除「${it.name}」新增的一组`);
+        const sets = it.sets.slice(0, -1).map((x) => ({ ...x }));
+        store.mutate((s) => writeItem(s, key(), it, sets), { silent: true });
+        render(root);
+        audio.play('uncheck');
+        toast('已移除最近新增的一组', {
+          duration: 2400,
+          action: '撤销',
+          onAction: () => {
+            store.undo();
+            render(root);
+          },
+        });
         break;
       }
       case 'quick-fill': {
