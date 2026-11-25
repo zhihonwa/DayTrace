@@ -6,6 +6,7 @@ import { audio } from '../audio.js';
 import { confirmDialog, toast } from '../components.js';
 import { clamp, esc, KIND_META, num, uid, WEEKDAYS, weekdayIndex, targetLabel } from '../util.js';
 import { exMap } from '../stats.js';
+import { seniorCard } from '../suggestions.js';
 import { openExerciseEditor, openExercisePicker } from './exercise-editor.js';
 
 const KINDS = [
@@ -77,7 +78,7 @@ export function render(root) {
           </div>
           <div class="field" style="margin-bottom:16px">
             <label for="day-note">说明</label>
-            <textarea id="day-note" maxlength="160" data-action="day-note" data-fkey="note" placeholder="例如：力量为主，组间休 60–90 秒">${esc(day.note || '')}</textarea>
+            <textarea id="day-note" maxlength="160" data-action="day-note" data-fkey="note" placeholder="例如：力量为主，量力而行，注意呼吸">${esc(day.note || '')}</textarea>
           </div>
 
           <div id="plan-items">
@@ -93,13 +94,14 @@ export function render(root) {
       </div>
 
       <div class="side-sticky">
+        ${seniorCard()}
         ${libraryCard(s)}
         <section class="card" style="--i:3">
           <div class="card-head"><div><h3 class="card-title">${icon('info', 18)}小提示</h3></div></div>
           <ul class="muted" style="font-size:12.5px;line-height:1.9;padding-left:18px;margin:0">
             <li>「尽力」模式不设定目标，打卡时记录实际完成次数。</li>
             <li>膝盖不舒服时，把椅子深蹲换成靠墙静蹲更稳妥。</li>
-            <li>组间休息会写入今日页的计时器默认值。</li>
+
             <li>删除动作只影响之后的计划，历史记录仍然保留。</li>
           </ul>
         </section>
@@ -137,10 +139,7 @@ function planItem(it, i, total, map) {
           <input type="number" min="0" max="999" value="${num(it.max)}" data-action="item-field" data-field="max" data-id="${esc(it.id)}" data-fkey="max-${esc(it.id)}" ${mode === 'max' ? 'disabled' : ''} />
           <span>${mode === 'max' ? '尽力' : unit}</span>
         </span>
-        <span class="mini-field">组间
-          <input type="number" min="0" max="600" step="5" value="${num(it.rest)}" data-action="item-field" data-field="rest" data-id="${esc(it.id)}" data-fkey="rest-${esc(it.id)}" />
-          <span>秒</span>
-        </span>
+
       </div>
     </div>
     <div class="row" style="gap:3px">
@@ -270,7 +269,7 @@ function bind(root) {
                 min: num(ex.min),
                 max: num(ex.max),
                 mode: ex.mode,
-                rest: num(ex.rest, 60),
+
               });
               if (s.plan.week[dayIdx()].kind === 'rest') s.plan.week[dayIdx()].kind = ex.type === 'cardio' ? 'cardio' : 'strength';
             });

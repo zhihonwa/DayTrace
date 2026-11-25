@@ -4,8 +4,7 @@ import { store } from './store.js';
 import { audio } from './audio.js';
 import { icon, logoMark } from './icons.js';
 import { initTooltips, toast } from './components.js';
-import { timer } from './timer.js';
-import { addDays, dateKey, esc, fmtClock, parseKey } from './util.js';
+import { addDays, dateKey, esc, parseKey } from './util.js';
 import * as todayView from './views/today.js';
 import * as planView from './views/plan.js';
 import * as calendarView from './views/calendar.js';
@@ -174,26 +173,6 @@ function renderView() {
   document.title = `${VIEWS[name].label} · DayTrace`;
 }
 
-/* ---------------- 计时器停靠条 ---------------- */
-
-function renderDock() {
-  const dock = document.getElementById('timer-dock');
-  if (!dock) return;
-  dock.classList.toggle('show', timer.running);
-  dock.innerHTML = `${icon('timer', 18)}<b class="tnum">${fmtClock(timer.left)}</b>
-    <span style="font-size:12px;opacity:.8">${esc(timer.label)}</span>
-    <button class="icon-btn sm" data-dock="toggle" aria-label="暂停/继续">${icon(timer.running ? 'pause' : 'play', 15)}</button>
-    <button class="icon-btn sm" data-dock="stop" aria-label="结束计时">${icon('close', 15)}</button>`;
-  dock.querySelectorAll('[data-dock]').forEach((b) =>
-    b.addEventListener('click', () => {
-      if (b.dataset.dock === 'toggle') timer.toggle();
-      else timer.reset();
-    }),
-  );
-  if (store.state) {
-    document.title = timer.running ? `${fmtClock(timer.left)} · 休息中 · DayTrace` : `${VIEWS[routeName()].label} · DayTrace`;
-  }
-}
 
 /* ---------------- 密码门 ---------------- */
 
@@ -201,7 +180,7 @@ function showLock(message = '') {
   els.app.classList.add('hide');
   els.boot.classList.add('hide');
   els.lock.classList.remove('hide');
-  document.getElementById('timer-dock').classList.remove('show');
+
   const err = document.getElementById('lock-error');
   err.innerHTML = message ? `${icon('info', 15)}${esc(message)}` : '';
   setTimeout(() => document.getElementById('pw')?.focus(), 120);
@@ -265,7 +244,7 @@ async function enterApp(greet = false) {
   }
   applyTheme(store.state.settings?.theme || 'light');
   audio.setEnabled(store.state.settings?.sound !== false);
-  timer.set(Number(store.state.settings?.restDefault) || 75, { label: '组间休息' });
+
 
   els.lock.classList.add('hide');
   els.boot.classList.add('hide');
@@ -280,10 +259,7 @@ async function enterApp(greet = false) {
       else renderView();
       updateSoundBtn();
     });
-    timer.subscribe(() => {
-      if (store.ui.view === 'today') todayView.onTimerTick();
-      renderDock();
-    });
+
     window.addEventListener('hashchange', renderView);
     document.addEventListener('daytrace:sound', updateSoundBtn);
     window.addEventListener('offline', () => {
@@ -294,7 +270,7 @@ async function enterApp(greet = false) {
   }
   if (!location.hash) location.hash = '#/today';
   renderView();
-  renderDock();
+
   if (greet) {
     toast(`欢迎回来 — 今天是${new Date().getMonth() + 1}月${new Date().getDate()}日`, { tone: 'success', duration: 3200 });
   }
@@ -331,9 +307,7 @@ function bindKeys() {
       toggleSound();
     } else if (k === 'd') {
       toggleTheme();
-    } else if (e.key === ' ') {
-      e.preventDefault();
-      timer.toggle();
+
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       const dir = e.key === 'ArrowLeft' ? -1 : 1;
       const name = routeName();

@@ -60,15 +60,7 @@ export function openSettings({ onLock } = {}) {
         <label class="switch"><input type="checkbox" data-s="sound" ${st.sound ? 'checked' : ''} /><span class="track"></span></label>
       </div>
       <div class="setting-row">
-        <div class="sr-text"><b>默认组间休息</b><span>今日页计时器初始值</span></div>
-        <div class="stepper">
-          <button type="button" data-s="rest-minus">${icon('minus', 14)}</button>
-          <input type="number" value="${num(st.restDefault, 75)}" min="15" max="300" step="5" data-s="rest-input" style="width:52px" />
-          <button type="button" data-s="rest-plus">${icon('plus', 14)}</button>
-          <span class="unit">秒</span>
-        </div>
-      </div>
-      <div class="setting-row">
+
         <div class="sr-text"><b>每日目标时长</b><span>图表中的目标虚线</span></div>
         <div class="stepper">
           <button type="button" data-s="goal-minus">${icon('minus', 14)}</button>
@@ -102,7 +94,7 @@ export function openSettings({ onLock } = {}) {
           ['1 / 2 / 3 / 4', '切换视图'],
           ['T', '回到今天'],
           ['← / →', '前一天 / 后一天'],
-          ['空格', '计时器开始 / 暂停'],
+
           ['M', '静音'],
           ['D', '切换主题'],
         ]
@@ -191,14 +183,7 @@ export function openSettings({ onLock } = {}) {
             root.querySelectorAll('[data-s^="theme-"]').forEach((b) => b.classList.toggle('on', b.dataset.s === action));
             break;
           }
-          case 'rest-minus':
-          case 'rest-plus': {
-            const input = root.querySelector('[data-s="rest-input"]');
-            const v = Math.max(15, Math.min(300, num(input.value) + (action === 'rest-plus' ? 5 : -5)));
-            input.value = v;
-            store.mutate((s2) => (s2.settings.restDefault = v), { silent: true });
-            break;
-          }
+
           case 'goal-minus':
           case 'goal-plus': {
             const input = root.querySelector('[data-s="goal-input"]');
@@ -261,8 +246,7 @@ export function openSettings({ onLock } = {}) {
           audio.setEnabled(on);
           if (on) audio.play('check');
           document.dispatchEvent(new CustomEvent('daytrace:sound', { detail: on }));
-        } else if (el.dataset.s === 'rest-input') {
-          store.mutate((s2) => (s2.settings.restDefault = Math.max(15, Math.min(300, num(el.value)))), { silent: true });
+
         } else if (el.dataset.s === 'goal-input') {
           store.mutate((s2) => (s2.settings.goalMinutes = Math.max(10, Math.min(240, num(el.value)))), { silent: true });
         }

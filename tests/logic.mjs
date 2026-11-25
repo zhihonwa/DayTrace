@@ -1,4 +1,4 @@
-/* DayTrace 数据一致性逻辑测试 — 覆盖：单位由计数方式推导、组间休息快照、
+/* DayTrace 数据一致性逻辑测试 — 覆盖：单位由计数方式推导、
  * 统计分桶（不跨单位混加、不重复计算）、动作库/示例数据的字段一致性。
  * 运行：node tests/logic.mjs（纯函数，无需启动服务器） */
 import assert from 'node:assert/strict';
@@ -63,17 +63,17 @@ const rec = (over = {}) => ({
   assert.equal(it.unit, '次', '计划项按次数 → 单位是“次”而不是动作库的“秒”');
   assert.equal(it.target.min, 10);
   assert.equal(it.target.max, 12);
-  assert.equal(it.rest, 75);
+
   ok('计划项“按次数”覆盖动作库“按秒” → 单位正确显示为 次（原始缺陷回归）');
 }
 
-/* ---------- 2. 历史记录自动纠正：存储的错误 unit / rest 快照优先 ---------- */
+/* ---------- 2. 历史记录自动纠正：存储的错误 unit 不再被采信 ---------- */
 {
   const state = makeState();
-  // 模拟修复前写入的历史记录：unit 错存为“秒”、当时组间休息 90 秒
+  // 模拟修复前写入的历史记录：unit 错存为“秒”
   state.logs['2026-11-11'] = {
     meals: {},
-    items: { it_old: rec({ rest: 90 }) },
+    items: { it_old: rec() },
     extra: [],
     rpe: 0,
     note: '',
@@ -83,8 +83,7 @@ const rec = (over = {}) => ({
   const it = day.items[0];
   assert.equal(it.orphan, true);
   assert.equal(it.unit, '次', '历史记录中错存的 unit:“秒” 不再被采信');
-  assert.equal(it.rest, 90, '历史回显的组间休息取打卡当天的快照');
-  ok('历史记录按 mode 纠正单位、rest 读取当天快照');
+  ok('历史记录按 mode 纠正单位');
 }
 
 /* ---------- 3. 今日页：计划项 + 已有打卡记录合并时单位同样正确 ---------- */
@@ -183,7 +182,7 @@ const rec = (over = {}) => ({
   ok('动作库卡片 / 选择器的目标文案单位全部跟随 mode');
 }
 
-/* ---------- 8. 示例数据生成器：unit 与 mode 匹配、带 rest 快照 ---------- */
+/* ---------- 8. 示例数据生成器：unit 与 mode 匹配 ---------- */
 {
   const logs = buildDemoLogs(makeState(), 40);
   let items = 0;
@@ -192,7 +191,7 @@ const rec = (over = {}) => ({
     for (const r of Object.values(log.items)) {
       const expected = r.mode === 'seconds' ? '秒' : r.mode === 'minutes' ? '分钟' : '次';
       assert.equal(r.unit, expected);
-      assert.ok(Number.isFinite(r.rest), '主体记录带 rest 快照');
+
       items += 1;
     }
     for (const r of log.extra) {

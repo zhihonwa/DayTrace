@@ -52,7 +52,7 @@ export function resolveDay(state, key) {
         mode,
         unit: unitOf(mode, ex),
         target: { min: num(it.min, ex.min), max: num(it.max, ex.max) },
-        rest: num(it.rest, ex.rest ?? 60),
+
         note: ex.note,
         sets,
         extra: false,
@@ -73,7 +73,7 @@ export function resolveDay(state, key) {
       mode,
       unit: unitOf(mode),
       target: rec.target || { min: 0, max: 0 },
-      rest: num(rec.rest, num(ex?.rest, 60)),
+
       note: ex?.note || '',
       sets: (rec.sets || []).map((s) => ({ v: num(s.v), done: Boolean(s.done) })),
       extra: false,
@@ -93,7 +93,7 @@ export function resolveDay(state, key) {
       mode,
       unit: unitOf(mode),
       target: rec.target || { min: 0, max: 0 },
-      rest: num(rec.rest, num(ex?.rest, 60)),
+
       note: '',
       sets: (rec.sets || []).map((s) => ({ v: num(s.v), done: Boolean(s.done) })),
       extra: true,

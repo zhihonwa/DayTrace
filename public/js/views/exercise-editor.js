@@ -29,7 +29,7 @@ export function openExerciseEditor({ exercise = null, onSave, onDelete } = {}) {
     sets: 3,
     min: 8,
     max: 12,
-    rest: 75,
+
     color: COLORS[Math.floor(Math.random() * COLORS.length)],
     note: '',
   };
@@ -46,9 +46,8 @@ export function openExerciseEditor({ exercise = null, onSave, onDelete } = {}) {
         <select id="ex-mode">${MODES.map((m) => `<option value="${m.id}" ${m.id === ex.mode ? 'selected' : ''}>${m.label}</option>`).join('')}</select>
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
       <div class="field"><label for="ex-sets">默认组数</label><input id="ex-sets" type="number" min="1" max="12" value="${num(ex.sets, 3)}" /></div>
-      <div class="field"><label for="ex-rest">组间休息（秒）</label><input id="ex-rest" type="number" min="0" max="600" step="5" value="${num(ex.rest, 60)}" /></div>
       <div class="field"><label for="ex-min">目标下限</label><input id="ex-min" type="number" min="0" max="999" value="${num(ex.min, 8)}" /></div>
       <div class="field"><label for="ex-max">目标上限</label><input id="ex-max" type="number" min="0" max="999" value="${num(ex.max, 12)}" /></div>
     </div>
@@ -101,7 +100,7 @@ export function openExerciseEditor({ exercise = null, onSave, onDelete } = {}) {
             mode,
             unit: mode === 'seconds' ? '秒' : mode === 'minutes' ? '分钟' : '次',
             sets: Math.max(1, Math.min(12, num(root.querySelector('#ex-sets').value, 3))),
-            rest: Math.max(0, num(root.querySelector('#ex-rest').value, 60)),
+
             min: mode === 'max' ? 0 : min,
             max: mode === 'max' ? 0 : max,
             color,

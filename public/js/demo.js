@@ -15,7 +15,7 @@ const NOTES = [
   '状态不错，最后一组还能多做两个。',
   '膝盖有点酸，深蹲减轻了幅度。',
   '晚饭后多走了 5 分钟，睡眠好一些。',
-  '有点累，把组间休息拉长到 90 秒。',
+  '有点累，今天把节奏放慢了一些。',
   '空腹感明显，午餐后散步最舒服。',
   '今天节奏很稳，呼吸没有乱。',
   '加班回来晚了，只完成了一半。',
@@ -87,7 +87,7 @@ export function buildDemoLogs(state, days = 84) {
           mode,
           unit,
           target: { min: lo, max: hi },
-          rest: Number(item.rest ?? ex.rest ?? 0),
+
           sets: arr,
           ts: date.getTime(),
         };
@@ -104,7 +104,7 @@ export function buildDemoLogs(state, days = 84) {
           color: ex.color,
           mode: ex.mode,
           unit: ex.mode === 'seconds' ? '秒' : ex.mode === 'minutes' ? '分钟' : '次',
-          rest: Number(ex.rest ?? 0),
+
           sets: [
             { v: 30, done: true },
             { v: 25, done: true },

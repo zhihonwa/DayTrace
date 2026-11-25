@@ -85,10 +85,6 @@ export function fmtMinutes(min) {
   return rest ? `${h} 小时 ${rest} 分` : `${h} 小时`;
 }
 
-export function fmtClock(seconds) {
-  const s = Math.max(0, Math.round(seconds));
-  return `${pad2(Math.floor(s / 60))}:${pad2(s % 60)}`;
-}
 
 export function download(filename, content, mime = 'application/json') {
   const blob = content instanceof Blob ? content : new Blob([content], { type: `${mime};charset=utf-8` });

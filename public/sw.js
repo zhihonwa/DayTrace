@@ -1,8 +1,8 @@
 /* DayTrace Service Worker：网络优先，离线时回退到缓存外壳。绝不缓存 /api/。 */
-const CACHE = 'daytrace-shell-v1';
+const CACHE = 'daytrace-shell-v2';
 const SHELL = ['/', '/index.html', '/styles.css', '/favicon.svg', '/manifest.webmanifest',
   '/js/main.js', '/js/api.js', '/js/store.js', '/js/util.js', '/js/icons.js', '/js/audio.js',
-  '/js/charts.js', '/js/components.js', '/js/stats.js', '/js/timer.js', '/js/demo.js',
+  '/js/charts.js', '/js/components.js', '/js/stats.js', '/js/suggestions.js', '/js/demo.js',
   '/js/views/today.js', '/js/views/plan.js', '/js/views/calendar.js', '/js/views/stats.js',
   '/js/views/settings.js', '/js/views/exercise-editor.js'];
 

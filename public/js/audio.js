@@ -55,9 +55,7 @@ export const audio = {
       case 'tick':
         this.tone({ freq: 880, dur: 0.05, type: 'square', gain: 0.05 });
         break;
-      case 'beep':
-        this.tone({ freq: 740, dur: 0.11, type: 'triangle', gain: 0.13 });
-        break;
+
       case 'finish':
         [523.25, 659.25, 783.99].forEach((f, i) =>
           this.tone({ freq: f, dur: 0.2, type: 'triangle', gain: 0.14, delay: i * 0.11 }),

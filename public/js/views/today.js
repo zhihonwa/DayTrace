@@ -2,7 +2,7 @@
 import { store } from '../store.js';
 import { icon } from '../icons.js';
 import { audio } from '../audio.js';
-import { timer } from '../timer.js';
+
 import { celebrate, confirmDialog, toast } from '../components.js';
 import { ensureLog, resolveDay, streakInfo, summarize } from '../stats.js';
 import {
@@ -10,7 +10,7 @@ import {
   clamp,
   dateKey,
   esc,
-  fmtClock,
+
   fmtMinutes,
   KIND_META,
   MEAL_ICON,
@@ -22,6 +22,7 @@ import {
   weekdayIndex,
 } from '../util.js';
 import { ring } from '../charts.js';
+import { seniorCard } from '../suggestions.js';
 import { openExercisePicker } from './exercise-editor.js';
 
 const RPE = [
@@ -55,7 +56,7 @@ function writeItem(state, key, item, sets) {
     mode: item.mode,
     unit: item.unit,
     target: item.target,
-    rest: item.rest,
+
     sets,
     ts: Date.now(),
   };
@@ -130,9 +131,9 @@ export function render(root) {
         ${meals.enabled ? mealCard(day, stats, meals) : ''}
         ${trainingCard(day, stats)}
         ${journalCard(day)}
+        ${seniorCard()}
       </div>
       <div class="side-sticky">
-        ${timerCard(s)}
         ${overviewCard(day, stats, streak, s)}
         ${weekCard(s, key)}
       </div>
@@ -141,7 +142,6 @@ export function render(root) {
 
   bind(root);
   paint(root);
-  renderTimer(root);
 }
 
 function mealCard(day, stats, meals) {
@@ -232,15 +232,10 @@ function itemBlock(it) {
           ${it.extra ? '<span class="badge" style="background:rgba(242,160,61,.16);color:var(--warn)">加练</span>' : ''}
           ${it.orphan ? '<span class="badge" style="background:rgba(107,127,121,.14);color:var(--muted)">历史</span>' : ''}
         </div>
-        <div class="ex-target">${esc(targetTxt)}${it.rest ? ` · 组间 ${it.rest} 秒` : ''}</div>
+        <div class="ex-target">${esc(targetTxt)}</div>
         ${it.note ? `<div class="ex-note">${esc(it.note)}</div>` : ''}
       </div>
       <div class="ex-actions">
-        ${
-          it.rest
-            ? `<button class="icon-btn sm" data-action="item-timer" data-item="${esc(it.itemId)}" data-rest="${it.rest}" title="开始 ${it.rest} 秒组间休息" aria-label="开始组间休息">${icon('timer', 16)}</button>`
-            : ''
-        }
         <button class="icon-btn sm" data-action="item-all" data-item="${esc(it.itemId)}" title="全部标记完成" aria-label="全部标记完成">${icon('check', 16)}</button>
         ${
           it.extra
@@ -308,41 +303,6 @@ function journalCard(day) {
   </section>`;
 }
 
-function timerCard(s) {
-  const presets = [45, 60, 75, 90, 120];
-  const def = num(s.settings.restDefault, 75);
-  return `<section class="card timer-card" style="--i:1" id="timer-card">
-    <div class="card-head" style="margin-bottom:6px">
-      <div><h3 class="card-title">${icon('timer', 18)}组间计时</h3>
-      <p class="card-sub" id="timer-label">${esc(timer.label)}</p></div>
-      <span class="badge" style="background:rgba(18,165,148,.14);color:var(--teal)">默认 ${def}s</span>
-    </div>
-    <div class="timer-dial">
-      <svg width="190" height="190" viewBox="0 0 190 190">
-        <defs><linearGradient id="timerGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#8FD14F"/><stop offset="1" stop-color="#12A594"/>
-        </linearGradient></defs>
-        <circle class="dial-track" cx="95" cy="95" r="82" fill="none" stroke-width="12"/>
-        <circle class="dial-arc" id="dial-arc" cx="95" cy="95" r="82" fill="none" stroke-width="12" stroke-linecap="round"
-          stroke-dasharray="515.22" stroke-dashoffset="0"/>
-      </svg>
-      <div class="timer-readout">
-        <div class="timer-time tnum" id="timer-time">${fmtClock(timer.left)}</div>
-        <div class="timer-state" id="timer-state">准备</div>
-      </div>
-    </div>
-    <div class="timer-presets">
-      ${presets
-        .map((p) => `<button class="chip tiny ${p === timer.total ? 'on' : ''}" data-action="timer-preset" data-value="${p}">${p}s</button>`)
-        .join('')}
-    </div>
-    <div class="timer-buttons">
-      <button class="btn primary sm" data-action="timer-toggle" id="timer-toggle">${icon('play', 16)}开始</button>
-      <button class="btn ghost sm" data-action="timer-add">${icon('plus', 15)}15s</button>
-      <button class="btn ghost sm" data-action="timer-reset">${icon('reset', 15)}重置</button>
-    </div>
-  </section>`;
-}
 
 function overviewCard(day, stats, streak, s) {
   const goal = num(s.settings.goalMinutes, 45);
@@ -466,29 +426,6 @@ function paint(root) {
   }
 }
 
-function renderTimer(root) {
-  const card = root.querySelector('#timer-card');
-  const arc = card?.querySelector('#dial-arc');
-  const time = card?.querySelector('#timer-time');
-  const state = card?.querySelector('#timer-state');
-  const toggle = card?.querySelector('#timer-toggle');
-  const label = card?.querySelector('#timer-label');
-  const c = 2 * Math.PI * 82;
-  if (arc) arc.setAttribute('stroke-dashoffset', String(c * (1 - clamp(timer.left / Math.max(1, timer.total), 0, 1))));
-  if (time) time.textContent = fmtClock(timer.left);
-  if (state) state.textContent = timer.running ? '休息中' : timer.left <= 0 ? '结束' : '准备';
-  if (label) label.textContent = timer.label;
-  if (toggle) toggle.innerHTML = timer.running ? `${icon('pause', 16)}暂停` : `${icon('play', 16)}开始`;
-  if (card) card.classList.toggle('running', timer.running);
-  card?.querySelectorAll('[data-action="timer-preset"]').forEach((b) => {
-    b.classList.toggle('on', num(b.dataset.value) === timer.total);
-  });
-}
-
-export function onTimerTick() {
-  const root = document.getElementById('view');
-  if (root && store.ui.view === 'today') renderTimer(root);
-}
 
 /* ---------------- 交互 ---------------- */
 
@@ -593,9 +530,7 @@ function bind(root) {
         );
         if (input) input.value = sets[idx].v || '';
         audio.play(nextDone ? 'check' : 'uncheck');
-        if (nextDone && it.rest > 0 && idx < sets.length - 1) {
-          timer.set(it.rest, { label: `${it.name} · 第 ${idx + 1} 组后`, autostart: true });
-        }
+
         afterChange(root, { celebrateIfFull: nextDone });
         break;
       }
@@ -633,22 +568,6 @@ function bind(root) {
         afterChange(root, { celebrateIfFull: true });
         break;
       }
-      case 'item-timer':
-        timer.set(num(btn.dataset.rest, 75), { label: '组间休息', autostart: true });
-        audio.play('tick');
-        break;
-      case 'timer-toggle':
-        timer.toggle();
-        break;
-      case 'timer-reset':
-        timer.reset();
-        break;
-      case 'timer-add':
-        timer.add(15);
-        break;
-      case 'timer-preset':
-        timer.set(num(btn.dataset.value), { label: '组间休息' });
-        break;
 
       case 'rpe': {
         const v = num(btn.dataset.value);
@@ -716,7 +635,7 @@ function bind(root) {
             } else {
               log.items[it.itemId] = {
                 exId: it.exId, name: it.name, type: it.type, color: it.color,
-                mode: it.mode, unit: it.unit, target: it.target, rest: it.rest, sets, ts: Date.now(),
+                mode: it.mode, unit: it.unit, target: it.target, sets, ts: Date.now(),
               };
             }
           }
@@ -852,7 +771,7 @@ function addExtra(ex, sets) {
       mode: ex.mode,
       unit: ex.mode === 'seconds' ? '秒' : ex.mode === 'minutes' ? '分钟' : '次',
       target: { min: num(ex.min), max: num(ex.max) },
-      rest: num(ex.rest, 0),
+
       sets,
       ts: Date.now(),
     });
