@@ -59,45 +59,31 @@ export function render(root) {
             const kind = KIND_META[day.kind] || KIND_META.rest;
             const full = st.plannedUnits > 0 && st.doneUnits >= st.plannedUnits;
             const future = key > today;
-            /* 与历史浏览页一致：方块内只展示已完成的数据 */
-            const mealDots = day.meals
-              .filter((m) => m.done)
-              .map(() => `<i class="on"></i>`)
-              .join('');
-            /* 免点击直接展示当日已完成数据：已完成动作摘要（名称 + 完成量），最多两行 */
-            const doneItems = day.items
-              .filter((it) => it.sets.some((x) => x.done))
-              .map((it) => {
-                const doneSets = it.sets.filter((x) => x.done);
-                const brief =
-                  it.type === 'strength'
-                    ? `${doneSets.length}组`
-                    : `${doneSets.reduce((a, x) => a + num(x.v), 0)}${it.unit}`;
-                return { name: it.name, brief };
-              });
-            const doneLines =
-              doneItems.length
-                ? doneItems
-                    .slice(0, 2)
-                    .map(
-                      (x) =>
-                        `<i title="${esc(`${x.name} ${x.brief}`)}">${esc(x.name)} ${esc(x.brief)}</i>`,
-                    )
-                        .join('') +
-                    (doneItems.length > 2 ? `<i class="more">等${doneItems.length}项</i>` : '')
-                : st.cardioMinutes > 0
-                  ? `<i>餐后${st.cardioMinutes}′</i>`
-                  : '';
+            /* 与历史浏览页一致：只展示已完成的数据；有力量训练记录时只展示力量项，
+             * 否则展示全部餐后有氧项；全部列出，不做省略 */
+            const strengthDone = day.items.filter((it) => it.type === 'strength' && it.sets.some((x) => x.done));
+            const cardioDone = day.meals.filter((m) => m.done);
+            let doneLines = '';
+            if (strengthDone.length) {
+              doneLines = strengthDone
+                .map((it) => {
+                  const n = it.sets.filter((x) => x.done).length;
+                  return `<i title="${esc(`${it.name} ${n}组`)}">${esc(it.name)} ${n}组</i>`;
+                })
+                .join('');
+            } else if (cardioDone.length) {
+              doneLines = cardioDone
+                .map((m) => `<i title="${esc(`${m.label} ${m.minutes}分钟`)}">${esc(m.label)} ${m.minutes}′</i>`)
+                .join('');
+            }
             return `<button class="cal-cell ${out ? 'out' : ''} ${future ? 'future' : ''} ${
               key === today ? 'today' : ''
             } ${st.active ? 'active' : ''} ${full ? 'full' : ''}" data-action="open-day" data-date="${key}"
               aria-label="${key} 已完成 ${st.doneUnits} 项">
               <span class="cal-kind" style="background:${kind.color}"></span>
               <span class="cal-num">${d.getDate()}</span>
-              <span>
-                ${st.active ? `<span class="cal-min">${st.totalMinutes}′</span>` : `<span class="cal-min">${future ? '' : '—'}</span>`}
-                <span class="cal-dots">${mealDots}</span>
-                <span class="cal-done">${doneLines}</span>
+              <span class="cal-body">
+                ${doneLines ? `<span class="cal-done">${doneLines}</span>` : `<span class="cal-min">${future ? '' : '—'}</span>`}
               </span>
             </button>`;
           })

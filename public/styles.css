@@ -548,9 +548,9 @@ main.shell {
 .cal-head span { text-align: center; font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.08em; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
 .cal-cell {
-  position: relative; aspect-ratio: 1 / 1.02; border-radius: 16px; border: 1px solid var(--line-2);
-  background: var(--surface-2); padding: 8px; display: flex; flex-direction: column; justify-content: space-between;
-  transition: all 0.2s var(--ease); overflow: hidden; text-align: left;
+  position: relative; border-radius: 16px; border: 1px solid var(--line-2);
+  background: var(--surface-2); padding: 8px; display: flex; flex-direction: column;
+  transition: all 0.2s var(--ease); overflow: hidden; text-align: left; min-height: 62px;
 }
 .cal-cell:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); border-color: rgba(18, 165, 148, 0.45); z-index: 2; }
 .cal-cell.out { opacity: 0.42; }
@@ -562,15 +562,10 @@ main.shell {
 .cal-num { font-size: 14px; font-weight: 750; font-variant-numeric: tabular-nums; }
 .cal-kind { position: absolute; right: 7px; top: 7px; width: 7px; height: 7px; border-radius: 50%; }
 .cal-min { font-size: 10.5px; color: var(--muted); font-weight: 650; }
-.cal-dots { display: flex; gap: 3px; margin-top: 3px; }
-.cal-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.32; }
-.cal-dots i.on { opacity: 1; background: var(--teal); }
-.cal-cell.full .cal-dots i.on { background: #9fe8b8; }
-.cal-done { display: grid; gap: 2px; margin-top: 4px; }
+.cal-body { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; min-height: 0; }
+.cal-done { display: grid; gap: 2px; }
 .cal-done i { font-style: normal; font-size: 9.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cal-done i.more { color: var(--teal); }
 .cal-cell.full .cal-done i { color: var(--pine-ink); opacity: 0.85; }
-.cal-cell.full .cal-done i.more { color: var(--pine-ink); }
 
 
 .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 12px; }
@@ -815,11 +810,10 @@ main.shell {
   .set-unit { font-size: 9.5px; margin-left: -2px; }
   .set-toggle { width: 22px; height: 22px; }
   .cal-grid, .cal-head { gap: 5px; }
-  .cal-cell { padding: 5px; border-radius: 12px; aspect-ratio: 1 / 1.12; }
+  .cal-cell { padding: 5px; border-radius: 12px; min-height: 56px; }
   .cal-num { font-size: 12.5px; }
   .cal-min { font-size: 9.5px; }
   .cal-done i { font-size: 8.5px; }
-  .cal-dots { display: none; }
   .kpi-value { font-size: 23px; }
   .plan-item { grid-template-columns: auto 1fr; }
   .plan-item > .row:last-child { grid-column: 1 / -1; justify-content: flex-end; }
