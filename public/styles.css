@@ -566,6 +566,11 @@ main.shell {
 .cal-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.32; }
 .cal-dots i.on { opacity: 1; background: var(--teal); }
 .cal-cell.full .cal-dots i.on { background: #9fe8b8; }
+.cal-done { display: grid; gap: 2px; margin-top: 4px; }
+.cal-done i { font-style: normal; font-size: 9.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-done i.more { color: var(--teal); }
+.cal-cell.full .cal-done i { color: var(--pine-ink); opacity: 0.85; }
+.cal-cell.full .cal-done i.more { color: var(--pine-ink); }
 
 
 .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 12px; }
@@ -813,6 +818,7 @@ main.shell {
   .cal-cell { padding: 5px; border-radius: 12px; aspect-ratio: 1 / 1.12; }
   .cal-num { font-size: 12.5px; }
   .cal-min { font-size: 9.5px; }
+  .cal-done i { font-size: 8.5px; }
   .cal-dots { display: none; }
   .kpi-value { font-size: 23px; }
   .plan-item { grid-template-columns: auto 1fr; }

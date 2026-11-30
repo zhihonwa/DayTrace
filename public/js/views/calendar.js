@@ -36,7 +36,7 @@ export function render(root) {
       <div>
         <p class="eyebrow">Monthly trace</p>
         <h2 style="font-size:22px">${monthLabel(ref)}</h2>
-        <p class="muted" style="font-size:13px">点按任意一天查看详情或补记。</p>
+        <p class="muted" style="font-size:13px">方块内直接显示当日已完成数据；点按任意一天查看完整计划与完成情况。</p>
       </div>
       <div class="row wrap">
         <button class="icon-btn" data-action="month-prev" aria-label="上个月">${icon('chevronLeft', 18)}</button>
@@ -64,6 +64,30 @@ export function render(root) {
               .filter((m) => m.done)
               .map(() => `<i class="on"></i>`)
               .join('');
+            /* 免点击直接展示当日已完成数据：已完成动作摘要（名称 + 完成量），最多两行 */
+            const doneItems = day.items
+              .filter((it) => it.sets.some((x) => x.done))
+              .map((it) => {
+                const doneSets = it.sets.filter((x) => x.done);
+                const brief =
+                  it.type === 'strength'
+                    ? `${doneSets.length}组`
+                    : `${doneSets.reduce((a, x) => a + num(x.v), 0)}${it.unit}`;
+                return { name: it.name, brief };
+              });
+            const doneLines =
+              doneItems.length
+                ? doneItems
+                    .slice(0, 2)
+                    .map(
+                      (x) =>
+                        `<i title="${esc(`${x.name} ${x.brief}`)}">${esc(x.name)} ${esc(x.brief)}</i>`,
+                    )
+                        .join('') +
+                    (doneItems.length > 2 ? `<i class="more">等${doneItems.length}项</i>` : '')
+                : st.cardioMinutes > 0
+                  ? `<i>餐后${st.cardioMinutes}′</i>`
+                  : '';
             return `<button class="cal-cell ${out ? 'out' : ''} ${future ? 'future' : ''} ${
               key === today ? 'today' : ''
             } ${st.active ? 'active' : ''} ${full ? 'full' : ''}" data-action="open-day" data-date="${key}"
@@ -73,6 +97,7 @@ export function render(root) {
               <span>
                 ${st.active ? `<span class="cal-min">${st.totalMinutes}′</span>` : `<span class="cal-min">${future ? '' : '—'}</span>`}
                 <span class="cal-dots">${mealDots}</span>
+                <span class="cal-done">${doneLines}</span>
               </span>
             </button>`;
           })
@@ -132,12 +157,11 @@ export function openDayDrawer(key, { onChanged } = {}) {
       ${
         day.meals.length
           ? day.meals
-              .filter((m) => m.done)
               .map(
-                (m) => `<div class="meal-row done" style="margin-bottom:8px">
-              <div class="meal-ico">${icon('check', 18)}</div>
+                (m) => `<div class="meal-row ${m.done ? 'done' : ''}" style="margin-bottom:8px">
+              <div class="meal-ico">${icon(m.done ? 'check' : 'minus', 18)}</div>
               <div><div class="meal-name">${esc(m.label)}</div>
-              <div class="meal-meta">${esc(m.activity)} · ${m.minutes} 分钟</div></div>
+              <div class="meal-meta">${m.done ? `${esc(m.activity)} · ${m.minutes} 分钟` : '未记录'}</div></div>
               <div></div>
             </div>`,
               )
@@ -148,29 +172,35 @@ export function openDayDrawer(key, { onChanged } = {}) {
     <div>
       <p class="eyebrow" style="margin-bottom:8px">训练明细</p>
       ${
-        (() => {
-          const shown = day.items
-            .map((it) => ({ ...it, sets: it.sets.filter((x) => x.done) }))
-            .filter((it) => it.sets.length > 0);
-          return shown.length
-            ? shown
-                .map((it) => `<div class="ex-item complete" style="--ex-color:${esc(it.color)};margin-bottom:8px">
+        day.items.length
+          ? day.items
+              .map((it) => {
+                const done = it.sets.filter((x) => x.done).length;
+                const planTxt =
+                  it.extra || !num(it.target.min)
+                    ? `${it.sets.length} 组`
+                    : `${it.sets.length} 组 × ${it.target.min}${
+                        it.target.max && it.target.max !== it.target.min ? `–${it.target.max}` : ''
+                      } ${it.unit}`;
+                return `<div class="ex-item ${done === it.sets.length && it.sets.length > 0 ? 'complete' : ''}" style="--ex-color:${esc(it.color)};margin-bottom:8px">
                 <div class="ex-head" style="margin-bottom:8px">
-                  <div class="grow"><div class="ex-name"><span class="dot" style="background:${esc(it.color)}"></span>${esc(it.name)}</div>
-                  <div class="ex-target">${it.sets.length} 组${it.extra ? ' · 加练' : ''}</div></div>
+                  <div class="grow"><div class="ex-name"><span class="dot" style="background:${esc(it.color)}"></span>${esc(it.name)}
+                    ${it.extra ? '<span class="badge" style="background:rgba(242,160,61,.16);color:var(--warn)">加练</span>' : ''}
+                  </div>
+                  <div class="ex-target">${done}/${it.sets.length} 组 · 计划 ${esc(planTxt)}${it.extra ? ' · 加练' : ''}</div></div>
                 </div>
                 <div class="set-grid">
                   ${it.sets
                     .map(
                       (x, i) =>
-                        `<span class="chip tiny on">${i + 1} · ${x.v || '—'} ${esc(it.unit)}</span>`,
+                        `<span class="chip tiny ${x.done ? 'on' : ''}">${i + 1} · ${x.done ? `${x.v} ${esc(it.unit)}` : '未完成'}</span>`,
                     )
                     .join('')}
                 </div>
-              </div>`)
-                .join('')
-            : '<div class="empty-mini">这一天没有已完成的训练记录</div>';
-        })()
+              </div>`;
+              })
+              .join('')
+          : '<div class="empty-mini">这一天是休息日</div>'
       }
     </div>
     ${day.journal ? `<div><p class="eyebrow" style="margin-bottom:6px">备注</p><p style="font-size:13.5px;line-height:1.7">${esc(day.journal)}</p></div>` : ''}
