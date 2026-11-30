@@ -160,8 +160,8 @@ ${
 
     <div class="grid-2">
       <div class="stack">
-        ${meals.enabled ? mealCard(day, stats, meals) : ''}
-        ${trainingCard(day, stats)}
+        ${meals.enabled ? mealCard(day, stats, meals, readonly) : ''}
+        ${trainingCard(day, stats, readonly)}
         ${journalCard(day)}
         ${seniorCard()}
       </div>
@@ -176,8 +176,10 @@ ${
   paint(root);
 }
 
-function mealCard(day, stats, meals) {
+function mealCard(day, stats, meals, readonly) {
   const target = `${meals.min}–${meals.max} 分钟`;
+  /* 历史浏览：只展示已完成的餐次，未完成的一并隐藏 */
+  const shownMeals = readonly ? day.meals.filter((m) => m.done) : day.meals;
   return `<section class="card" style="--i:1">
     <div class="card-head">
       <div>
@@ -186,33 +188,22 @@ function mealCard(day, stats, meals) {
       </div>
       <span class="badge" style="background:rgba(124,192,67,.16);color:var(--lime)" data-paint="meal-count">${stats.mealDone}/${stats.mealPlanned}</span>
     </div>
-    ${day.meals
-      .map(
-        (m) => `<div class="meal-row ${m.done ? 'done' : ''}" data-meal="${esc(m.id)}">
-        <div class="meal-ico">${icon(MEAL_ICON[m.id] || 'sun', 20)}</div>
-        <div class="meal-main">
-          <div class="meal-name">${esc(m.label)}</div>
-          <div class="meal-meta"><span>${esc(m.hint)}</span>${
-          m.done ? `<span style="color:var(--teal);font-weight:700">已记录 ${m.minutes} 分钟</span>` : '<span>还没动一动</span>'
-        }</div>
-        </div>
-        <div class="meal-inputs">
-          <select class="meal-select" data-action="meal-activity" data-slot="${esc(m.id)}" data-fkey="act-${esc(m.id)}" aria-label="${esc(m.label)}运动方式">
-            ${meals.activities
-              .map((a) => `<option value="${esc(a)}" ${a === m.activity ? 'selected' : ''}>${esc(a)}</option>`)
-              .join('')}
-          </select>
-          <div class="stepper">
-            <button type="button" data-action="meal-step" data-slot="${esc(m.id)}" data-delta="-5" aria-label="减少 5 分钟">${icon('minus', 15)}</button>
-            <input type="number" min="0" max="240" value="${m.minutes}" data-action="meal-minutes" data-slot="${esc(m.id)}" data-fkey="min-${esc(m.id)}" aria-label="${esc(m.label)}分钟数" />
-            <button type="button" data-action="meal-step" data-slot="${esc(m.id)}" data-delta="5" aria-label="增加 5 分钟">${icon('plus', 15)}</button>
-            <span class="unit">分钟</span>
-          </div>
-        </div>
-        <button class="meal-check ${m.done ? 'on' : ''}" data-action="meal-toggle" data-slot="${esc(m.id)}" data-fkey="chk-${esc(m.id)}" aria-pressed="${m.done}" aria-label="标记${esc(m.label)}完成">${icon('check', 19)}</button>
-      </div>`,
-      )
-      .join('')}
+    ${
+      shownMeals.length
+        ? shownMeals
+            .map(
+              (m) => `<div class="meal-row done" data-meal="${esc(m.id)}">
+              <div class="meal-ico">${icon('check', 20)}</div>
+              <div class="meal-main">
+                <div class="meal-name">${esc(m.label)}</div>
+                <div class="meal-meta"><span>${esc(m.hint)}</span><span style="color:var(--teal);font-weight:700">已记录 ${m.minutes} 分钟</span></div>
+              </div>
+              <div></div>
+            </div>`,
+            )
+            .join('')
+        : '<div class="empty-mini">这一餐后还没记录</div>'
+    }
     <div class="meal-summary">
       <span class="muted" style="font-size:12.5px">今日餐后合计</span>
       <div class="bar"><i data-paint="meal-bar" style="width:0%"></i></div>
@@ -222,9 +213,14 @@ function mealCard(day, stats, meals) {
   </section>`;
 }
 
-function trainingCard(day, stats) {
+function trainingCard(day, stats, readonly) {
   const kind = KIND_META[day.kind] || KIND_META.rest;
-  const items = day.items;
+  /* 历史浏览：完全未完成的动作整体隐藏；部分完成的只保留已完成组 */
+  const shownItems = readonly
+    ? day.items
+        .map((it) => ({ ...it, sets: it.sets.filter((s) => s.done) }))
+        .filter((it) => it.sets.length > 0)
+    : day.items;
   return `<section class="card" style="--i:2">
     <div class="card-head">
       <div>
@@ -234,14 +230,16 @@ function trainingCard(day, stats) {
       <button class="btn ghost sm" data-action="goto-plan-day" ${day.isPast ? 'disabled title="历史日期不可操作"' : ''}>${icon('edit', 15)}编辑</button>
     </div>
     ${
-      items.length
-        ? items.map((it) => itemBlock(it, day.isPast)).join('')
-        : `<div class="rest-day">
-            <div class="rest-ico">${icon('moon', 28)}</div>
-            <h4>今天是恢复日</h4>
-            <p>${esc(day.note || '恢复比硬练更重要。餐后散步照常，其余交给睡眠。')}</p>
-            <button class="btn subtle sm" data-action="add-stretch">${icon('leaf', 16)}记录 10 分钟拉伸</button>
-          </div>`
+      shownItems.length
+        ? shownItems.map((it) => itemBlock(it, readonly)).join('')
+        : readonly
+          ? '<div class="rest-day"><div class="rest-ico">' + icon('moon', 28) + '</div><h4>这一天还没有完成记录</h4><p>打开月历选别的一天，或回到今天开始打卡。</p></div>'
+          : `<div class="rest-day">
+              <div class="rest-ico">${icon('moon', 28)}</div>
+              <h4>今天是恢复日</h4>
+              <p>${esc(day.note || '恢复比硬练更重要。餐后散步照常，其余交给睡眠。')}</p>
+              <button class="btn subtle sm" data-action="add-stretch">${icon('leaf', 16)}记录 10 分钟拉伸</button>
+            </div>`
     }
     <div class="row" style="margin-top:14px;padding-left:8px">
       <button class="btn ghost sm" data-action="add-extra">${icon('plus', 16)}加练一个动作</button>
@@ -273,6 +271,27 @@ function itemBlock(it, readonly) {
     it.mode === 'max'
       ? `${it.sets.length} 组 × 尽力`
       : `${it.sets.length} 组 × ${it.target.min}${it.target.max && it.target.max !== it.target.min ? `–${it.target.max}` : ''} ${it.unit}`;
+  if (readonly) {
+    /* 历史浏览：只读展示已完成组，隐藏输入框、完成按钮与快捷填充 */
+    return `<div class="ex-item complete" style="--ex-color:${esc(it.color)}" data-item="${esc(it.itemId)}">
+      <div class="ex-head">
+        <div class="grow">
+          <div class="ex-name"><span class="dot" style="background:${esc(it.color)}"></span>${esc(it.name)}
+            ${it.extra ? '<span class="badge" style="background:rgba(242,160,61,.16);color:var(--warn)">加练</span>' : ''}
+          </div>
+          <div class="ex-target">${esc(targetTxt)} · <span data-paint="item-${esc(it.itemId)}">${doneCount}/${it.sets.length} 组</span></div>
+          ${it.note ? `<div class="ex-note">${esc(it.note)}</div>` : ''}
+        </div>
+      </div>
+      <div class="set-grid">
+        ${it.sets
+          .map(
+            (set, i) => `<span class="chip tiny on">${i + 1} · ${set.v || '—'} ${esc(it.unit)}</span>`,
+          )
+          .join('')}
+      </div>
+    </div>`;
+  }
   return `<div class="ex-item ${complete ? 'complete' : ''}" style="--ex-color:${esc(it.color)}" data-item="${esc(it.itemId)}">
     <div class="ex-head">
       <div class="grow">

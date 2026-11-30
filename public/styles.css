@@ -566,10 +566,7 @@ main.shell {
 .cal-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.32; }
 .cal-dots i.on { opacity: 1; background: var(--teal); }
 .cal-cell.full .cal-dots i.on { background: #9fe8b8; }
-.cal-bar { height: 4px; border-radius: 3px; background: rgba(15, 61, 51, 0.12); overflow: hidden; margin-top: 4px; }
-.cal-bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--lime), var(--teal)); }
-.cal-cell.full .cal-bar { background: rgba(255, 255, 255, 0.2); }
-.cal-cell.full .cal-bar > i { background: linear-gradient(90deg, #ffd08a, #9fe8b8); }
+
 
 .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 12px; }
 .kpi {
