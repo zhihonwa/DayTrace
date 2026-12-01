@@ -28,7 +28,7 @@ export const DEFAULT_EXERCISES = [
   { id: 'ex_wall_sit', name: '靠墙静蹲', type: 'strength', mode: 'seconds', unit: '秒', sets: 3, min: 30, max: 45, color: '#7C5CFF', note: '大腿与地面接近平行，膝盖不适可抬高角度。' },
   { id: 'ex_step_jack', name: '开合踏步', type: 'cardio', mode: 'seconds', unit: '秒', sets: 3, min: 30, max: 30, color: '#F2A03D', note: '低冲击版开合跳，左右交替踏步 + 手臂开合。' },
   { id: 'ex_brisk_walk', name: '快走', type: 'cardio', mode: 'minutes', unit: '分钟', sets: 1, min: 20, max: 30, color: '#12A594', note: '平地匀速，能说话但不能唱歌的强度。' },
-  { id: 'ex_indoor_walk', name: '室内健步走', type: 'cardio', mode: 'minutes', unit: '分钟', sets: 1, min: 20, max: 30, color: '#8FD14F', note: '餐后 10 分钟开始，客厅往返即可。' },
+  { id: 'ex_indoor_walk', name: '室内健步走', type: 'cardio', mode: 'minutes', unit: '分钟', sets: 1, min: 20, max: 30, color: '#8FD14F', note: '客厅往返即可，强度平缓、可随时暂停。' },
   { id: 'ex_aerobics', name: '健身操', type: 'cardio', mode: 'minutes', unit: '分钟', sets: 1, min: 20, max: 30, color: '#D6427E', note: '跟练低冲击有氧操，注意落地缓冲。' },
   { id: 'ex_stretch', name: '拉伸放松', type: 'mobility', mode: 'minutes', unit: '分钟', sets: 1, min: 10, max: 10, color: '#0F3D33', note: '大腿前后侧、小腿、髋部、胸肩，每个动作 30 秒。' },
   { id: 'ex_plank', name: '平板支撑', type: 'strength', mode: 'seconds', unit: '秒', sets: 3, min: 20, max: 40, color: '#E4572E', note: '备选动作：臀部夹紧，不要塌腰。' },
@@ -104,7 +104,7 @@ export function defaultWeek() {
       id: 'sun',
       kind: 'rest',
       title: '完全休息',
-      note: '恢复比硬练更重要。餐后散步照常，其余交给睡眠。',
+      note: '恢复比硬练更重要，其余交给睡眠。',
       items: [],
     },
   ];
@@ -116,18 +116,6 @@ export function seedState() {
     version: 1,
     profile: { name: '训练者', createdAt: now },
     plan: {
-      meals: {
-        enabled: true,
-        min: 20,
-        max: 30,
-        slots: [
-          { id: 'breakfast', label: '早餐后', hint: '07:00 – 09:00' },
-          { id: 'lunch', label: '午餐后', hint: '12:00 – 14:00' },
-          { id: 'dinner', label: '晚餐后', hint: '18:00 – 20:00' },
-        ],
-        activities: ['室内健步走', '健身操', '快走', '踏步机'],
-        defaultActivity: '室内健步走',
-      },
       week: defaultWeek(),
     },
     exercises: DEFAULT_EXERCISES.map((e) => ({ ...e })),
@@ -137,7 +125,6 @@ export function seedState() {
       sound: true,
 
       goalMinutes: 45,
-      showMealCardio: true,
     },
     meta: { seededAt: now, updatedAt: now },
   };

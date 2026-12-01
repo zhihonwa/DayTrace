@@ -1,7 +1,7 @@
 /* ==========================================================================
    DayTrace — 设计系统
    色彩取自「一天的轨迹」：深松（清晨/坚持）、青柠与松石（有氧）、
-   琥珀（餐后阳光）、朱砂（力量）、电蓝与紫罗（数据）。
+   琥珀（暖阳）、朱砂（力量）、电蓝与紫罗（数据）。
    ========================================================================== */
 
 :root {
@@ -376,31 +376,7 @@ main.shell {
 .hero .btn.ghost { border-color: rgba(255, 255, 255, 0.28); color: #eaf6f0; }
 .hero .btn.ghost:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 
-/* ---------- 餐后有氧 ---------- */
-.meal-row {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 12px; align-items: center;
-  padding: 12px; border-radius: 16px; border: 1px solid var(--line-2); background: var(--surface-2);
-  transition: all 0.22s var(--ease); margin-bottom: 10px;
-}
-.meal-main { min-width: 0; }
-.meal-row:last-child { margin-bottom: 0; }
-.meal-row.done { background: linear-gradient(100deg, rgba(124, 192, 67, 0.16), rgba(18, 165, 148, 0.1)); border-color: rgba(18, 165, 148, 0.32); }
-.meal-ico { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); color: var(--amber); flex: none; }
-.meal-row.done .meal-ico { background: linear-gradient(135deg, var(--teal), var(--pine-2)); color: #fff; border-color: transparent; }
-.meal-name { font-weight: 700; font-size: 14.5px; }
-.meal-meta { font-size: 11.5px; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.meal-inputs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
-.meal-select { width: auto; min-width: 108px; padding: 6px 28px 6px 10px; font-size: 12.5px; border-radius: 999px; }
-.meal-check {
-  width: 38px; height: 38px; border-radius: 13px; border: 1.5px solid var(--line); background: var(--surface);
-  display: grid; place-items: center; color: var(--muted); transition: all 0.2s var(--ease); flex: none;
-}
-.meal-check:hover { border-color: var(--teal); color: var(--teal); transform: scale(1.05); }
-.meal-check.on { background: linear-gradient(135deg, var(--teal), var(--pine-2)); border-color: transparent; color: #fff; box-shadow: 0 6px 16px rgba(18, 165, 148, 0.32); }
-.meal-check.on .ico { animation: pop 0.34s var(--ease); }
-@keyframes pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.18); } 100% { transform: scale(1); opacity: 1; } }
 
-.meal-summary { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding-top: 13px; border-top: 1px dashed var(--line); flex-wrap: wrap; }
 .bar { height: 8px; border-radius: 999px; background: rgba(15, 61, 51, 0.1); overflow: hidden; flex: 1; min-width: 120px; }
 .bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--lime), var(--teal)); transition: width 0.5s var(--ease); }
 .bar.amber > i { background: linear-gradient(90deg, #ffd08a, var(--amber)); }
@@ -540,8 +516,6 @@ main.shell {
 .picker-item b { display: block; font-size: 13.5px; }
 .picker-item span { font-size: 11px; color: var(--muted); }
 
-.slot-editor { display: grid; gap: 8px; }
-.slot-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; }
 
 /* ---------- 月历 ---------- */
 .cal-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 8px; }
@@ -612,7 +586,7 @@ main.shell {
 .ring-sub { font-size: 9.5px; fill: var(--muted); font-family: var(--font); }
 .ring-label { font-size: 12px; color: var(--muted); font-weight: 650; }
 .ring-arc { transition: stroke-dashoffset 0.7s var(--ease); }
-.rings-row { display: flex; gap: 18px; flex-wrap: wrap; justify-content: space-around; }
+
 
 .wd-chart, .mc-chart { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; }
 .mc-chart { grid-template-columns: repeat(6, 1fr); }
@@ -789,15 +763,7 @@ main.shell {
   .hero-stats { gap: 16px; }
   .card { padding: 15px; border-radius: 18px; }
   .week-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* 移动端：标题与对勾同一行、右端对齐；运动方式与分钟数移到第二行 */
-  .meal-row { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 10px; }
-  .meal-ico { grid-column: 1; grid-row: 1; }
-  .meal-main { grid-column: 2; grid-row: 1; }
-  .meal-check { grid-column: 3; grid-row: 1; justify-self: end; align-self: start; margin-top: 1px; }
-  .meal-inputs { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; flex-wrap: nowrap; }
-  .meal-select { flex: 1 1 auto; min-width: 0; width: auto; }
-  .meal-inputs .stepper { flex: none; }
-  .meal-inputs .stepper input { width: 34px; }
+
   .ex-item { padding: 12px; }
   .ex-head { margin-bottom: 8px; }
   .ex-item .ex-note { display: none; }

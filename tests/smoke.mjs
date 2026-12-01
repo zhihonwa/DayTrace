@@ -128,7 +128,7 @@ async function main() {
 
   body.data.settings.goalMinutes = 60;
   body.data.logs['2026-11-17'] = {
-    meals: { breakfast: { done: true, minutes: 25, activity: '室内健步走', ts: 1 } },
+
     items: {
       it_demo: {
         exId: 'ex_pushup', name: '俯卧撑', type: 'strength', color: '#E4572E',

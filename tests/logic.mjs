@@ -27,14 +27,7 @@ function makeState() {
   };
   return {
     plan: {
-      meals: {
-        enabled: true,
-        min: 20,
-        max: 30,
-        slots: [{ id: 'breakfast', label: '早餐后' }],
-        activities: ['室内健步走'],
-        defaultActivity: '室内健步走',
-      },
+
       week,
     },
     exercises: [
@@ -72,7 +65,6 @@ const rec = (over = {}) => ({
   const state = makeState();
   // 模拟修复前写入的历史记录：unit 错存为“秒”
   state.logs['2026-11-11'] = {
-    meals: {},
     items: { it_old: rec() },
     extra: [],
     rpe: 0,
@@ -90,7 +82,6 @@ const rec = (over = {}) => ({
 {
   const state = makeState();
   state.logs['2026-11-18'] = {
-    meals: {},
     items: { it_squat: rec() },
     extra: [],
     rpe: 0,
@@ -109,7 +100,6 @@ const rec = (over = {}) => ({
 {
   const state = makeState();
   state.logs['2026-11-18'] = {
-    meals: {},
     items: { it_squat: rec() }, // reps：10 + 11 = 21 次
     extra: [
       { id: 'extra_1', exId: 'ex_wall_sit', name: '徒手深蹲或者靠墙静蹲', type: 'strength', color: '#7C5CFF', mode: 'seconds', unit: '秒', target: { min: 30, max: 45 }, rest: 60, sets: [{ v: 60, done: true }], ts: 1 },
@@ -135,11 +125,11 @@ const rec = (over = {}) => ({
 {
   const state = makeState();
   state.logs['2026-11-17'] = {
-    meals: {}, items: { it_a: rec({ exId: 'ex_pushup', name: '俯卧撑', color: '#E4572E', unit: '次', target: { min: 8, max: 12 }, sets: [{ v: 10, done: true }] }) },
+    items: { it_a: rec({ exId: 'ex_pushup', name: '俯卧撑', color: '#E4572E', unit: '次', target: { min: 8, max: 12 }, sets: [{ v: 10, done: true }] }) },
     extra: [], rpe: 0, note: '', updatedAt: 1,
   };
   state.logs['2026-11-18'] = {
-    meals: {}, items: { it_b: rec({ exId: 'ex_pushup', name: '俯卧撑', color: '#E4572E', unit: '次', target: { min: 8, max: 12 }, sets: [{ v: 10, done: true }] }) },
+    items: { it_b: rec({ exId: 'ex_pushup', name: '俯卧撑', color: '#E4572E', unit: '次', target: { min: 8, max: 12 }, sets: [{ v: 10, done: true }] }) },
     extra: [], rpe: 0, note: '', updatedAt: 1,
   };
   const ms = monthStats(state, 2026, 10);
@@ -156,7 +146,6 @@ const rec = (over = {}) => ({
   const state = makeState();
   // 周一以“分钟”方式打卡了一个力量动作（10 分钟，已完成）
   state.logs['2026-11-16'] = {
-    meals: {},
     items: {
       it_plank_min: rec({
         exId: 'ex_pushup', name: '俯卧撑', color: '#E4572E',

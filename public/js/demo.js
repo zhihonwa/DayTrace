@@ -31,7 +31,6 @@ export function buildDemoLogs(state, days = 84) {
   const logs = {};
   const today = new Date();
   const exById = Object.fromEntries(state.exercises.map((e) => [e.id, e]));
-  const activities = state.plan.meals.activities || ['室内健步走'];
 
   for (let i = days - 1; i >= 0; i--) {
     const date = addDays(today, -i);
@@ -45,19 +44,7 @@ export function buildDemoLogs(state, days = 84) {
     if (i >= 38 && i <= 40) continue;
     if (!isToday && rnd() < 0.07) continue;
 
-    const log = { meals: {}, items: {}, extra: [], rpe: 0, note: '', updatedAt: date.getTime() };
-    const mealP = isToday ? { breakfast: 1, lunch: 0, dinner: 0 } : { breakfast: 0.78, lunch: 0.83, dinner: 0.9 };
-
-    for (const slot of state.plan.meals.slots) {
-      const done = rnd() < (mealP[slot.id] ?? 0.82);
-      const minutes = done ? 20 + Math.floor(rnd() * 11) : 0;
-      log.meals[slot.id] = {
-        done,
-        minutes,
-        activity: activities[Math.floor(rnd() * Math.min(3, activities.length))] || activities[0],
-        ts: done ? date.getTime() : 0,
-      };
-    }
+    const log = { items: {}, extra: [], rpe: 0, note: '', updatedAt: date.getTime() };
 
     const trainP = day.kind === 'rest' ? 0 : day.kind === 'mobility' ? 0.55 : 0.88;
     if (!isToday && rnd() < trainP) {
@@ -115,7 +102,7 @@ export function buildDemoLogs(state, days = 84) {
     }
 
     const anyDone =
-      Object.values(log.meals).some((m) => m.done) ||
+
       Object.values(log.items).some((it) => it.sets.some((s) => s.done)) ||
       log.extra.length > 0;
     if (anyDone) logs[key] = log;

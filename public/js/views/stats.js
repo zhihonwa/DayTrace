@@ -3,8 +3,8 @@ import { store } from '../store.js';
 import { icon } from '../icons.js';
 import { audio } from '../audio.js';
 import { achievements, heatmapWeeks, monthStats, monthlySeries, rangeTotals, streakInfo } from '../stats.js';
-import { hbars, heatmap, monthCompare, ring, sparkline, trendChart, weekdayChart } from '../charts.js';
-import { addMonths, esc, fmtMinutes, monthLabel, num, parseKey } from '../util.js';
+import { hbars, heatmap, monthCompare, sparkline, trendChart, weekdayChart } from '../charts.js';
+import { addMonths, esc, fmtMinutes, monthLabel, parseKey } from '../util.js';
 
 export function render(root) {
   const s = store.state;
@@ -15,7 +15,7 @@ export function render(root) {
   const exRows = Object.values(ms.perExercise)
     .sort((a, b) => b.value - a.value)
     .map((e) => ({ ...e }));
-  const meals = Object.values(ms.meals);
+
   const trend = ms.perDay.map((d) => ({ label: `${parseKey(d.key).getDate()} 日`, value: d.totalMinutes }));
   const series = monthlySeries(s, 6, ref);
   const hm = heatmapWeeks(s, 14);
@@ -47,14 +47,14 @@ export function render(root) {
       ${kpi('本月打卡', ms.totals.activeDays, '天', `已过 ${ms.totals.elapsedDays} 天`, 'var(--teal)', 'calendar', ms.perDay.map((d) => (d.active ? 1 : 0)))}
       ${kpi('有氧时长', ms.totals.cardioMinutes, '分钟', fmtMinutes(ms.totals.cardioMinutes), 'var(--lime)', 'wave', ms.perDay.map((d) => d.cardioMinutes))}
       ${kpi('力量组数', ms.totals.strengthSets, '组', `动作累计 ${ms.totals.reps} 次`, 'var(--coral)', 'dumbbell', ms.perDay.map((d) => d.strengthSets))}
-      ${kpi('餐后达标率', ms.totals.mealPlanned ? Math.round((ms.totals.mealDone / ms.totals.mealPlanned) * 100) : 0, '%', `${ms.totals.mealDone}/${ms.totals.mealPlanned} 餐`, 'var(--amber)', 'sunrise', ms.perDay.map((d) => d.mealDone))}
+
       ${kpi('历史累计', all.minutes, '分钟', `共 ${Object.keys(s.logs || {}).length} 天有记录`, 'var(--violet)', 'bolt', series.map((x) => x.minutes))}
     </div>
 
     <section class="card" style="--i:1;margin-bottom:16px">
       <div class="card-head">
         <div><h3 class="card-title">${icon('chart', 18)}每日时长趋势</h3>
-        <p class="card-sub">单位：分钟 · 含餐后有氧与训练计时</p></div>
+        <p class="card-sub">单位：分钟 · 训练计时</p></div>
         <span class="badge" style="background:rgba(18,165,148,.14);color:var(--teal)">日均 ${
           ms.totals.elapsedDays ? Math.round(ms.totals.totalMinutes / ms.totals.elapsedDays) : 0
         } 分钟</span>
@@ -70,34 +70,7 @@ export function render(root) {
         </div>
         ${hbars(exRows)}
       </section>
-      <section class="card" style="--i:3">
-        <div class="card-head">
-          <div><h3 class="card-title">${icon('sunrise', 18)}餐后有氧达标</h3>
-          <p class="card-sub">按已过天数计算</p></div>
-        </div>
-        <div class="rings-row">
-          ${
-            meals.length
-              ? meals
-                  .map((m, i) =>
-                    ring(m.total ? m.done / m.total : 0, {
-                      size: 92,
-                      stroke: 9,
-                      color: ['#8FD14F', '#12A594', '#2F6BFF'][i % 3],
-                      label: m.label,
-                      sub: `${m.done}/${m.total}`,
-                    }),
-                  )
-                  .join('')
-              : '<div class="empty-mini">餐后有氧打卡已关闭</div>'
-          }
-        </div>
-        <div class="meal-summary" style="margin-top:16px">
-          <span class="muted" style="font-size:12.5px">餐后总时长</span>
-          <div class="bar"><i style="width:${Math.min(100, (meals.reduce((a, m) => a + m.minutes, 0) / Math.max(1, ms.totals.mealPlanned * num(s.plan.meals.min, 20))) * 100)}%"></i></div>
-          <b class="tnum">${fmtMinutes(meals.reduce((a, m) => a + m.minutes, 0))}</b>
-        </div>
-      </section>
+
     </div>
 
     <div class="grid-2" style="margin-bottom:16px">

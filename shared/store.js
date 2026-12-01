@@ -13,7 +13,6 @@ export function sanitize(input) {
     version: 1,
     profile: { ...base.profile, ...(input.profile || {}) },
     plan: {
-      meals: { ...base.plan.meals, ...(input.plan?.meals || {}) },
       week: Array.isArray(input.plan?.week) ? input.plan.week.slice(0, 7) : base.plan.week,
     },
     exercises: Array.isArray(input.exercises) ? input.exercises.slice(0, 200) : base.exercises,
@@ -21,8 +20,6 @@ export function sanitize(input) {
     settings: { ...base.settings, ...(input.settings || {}) },
     meta: { ...base.meta, ...(input.meta || {}) },
   };
-  if (!Array.isArray(out.plan.meals.slots)) out.plan.meals.slots = base.plan.meals.slots;
-  if (!Array.isArray(out.plan.meals.activities)) out.plan.meals.activities = base.plan.meals.activities;
   const logs = input.logs && typeof input.logs === 'object' ? input.logs : {};
   const keys = Object.keys(logs).filter((k) => DATE_RE.test(k)).sort();
   for (const k of keys.slice(-4000)) {

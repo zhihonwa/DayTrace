@@ -1,12 +1,11 @@
 /* DayTrace — 派生数据：当日解析、完成度、月度统计、连续天数、成就 */
 import { addDays, dateKey, MODE_UNIT, monthMatrix, num, parseKey, weekdayIndex } from './util.js';
 
-export const blankLog = () => ({ meals: {}, items: {}, extra: [], rpe: 0, note: '', updatedAt: 0 });
+export const blankLog = () => ({ items: {}, extra: [], rpe: 0, note: '', updatedAt: 0 });
 
 export function ensureLog(state, key) {
   if (!state.logs[key]) state.logs[key] = blankLog();
   const log = state.logs[key];
-  if (!log.meals) log.meals = {};
   if (!log.items) log.items = {};
   if (!log.extra) log.extra = [];
   log.updatedAt = Date.now();
@@ -100,21 +99,6 @@ export function resolveDay(state, key) {
     });
   }
 
-  const mealsEnabled = Boolean(state.plan.meals?.enabled);
-  const meals = mealsEnabled
-    ? (state.plan.meals.slots || []).map((slot) => {
-        const rec = log?.meals?.[slot.id] || {};
-        return {
-          id: slot.id,
-          label: slot.label,
-          hint: slot.hint || '',
-          done: Boolean(rec.done),
-          minutes: num(rec.minutes, 0),
-          activity: rec.activity || state.plan.meals.defaultActivity || '室内健步走',
-        };
-      })
-    : [];
-
   return {
     key,
     date,
@@ -124,7 +108,6 @@ export function resolveDay(state, key) {
     title: planDay.title || '',
     note: planDay.note || '',
     log,
-    meals,
     items,
     rpe: num(log?.rpe, 0),
     journal: log?.note || '',
@@ -144,13 +127,7 @@ export function summarize(day) {
   let itemsDone = 0;
   const perExercise = {};
 
-  for (const m of day.meals) {
-    plannedUnits += 1;
-    if (m.done) {
-      doneUnits += 1;
-      cardioMinutes += num(m.minutes);
-    }
-  }
+
   for (const it of day.items) {
     plannedUnits += it.sets.length;
     strengthPlanned += it.type === 'strength' ? it.sets.length : 0;
@@ -184,15 +161,11 @@ export function summarize(day) {
     }
     if (any) itemsDone += 1;
   }
-  const mealDone = day.meals.filter((m) => m.done).length;
   const totalMinutes = cardioMinutes + strengthSeconds / 60;
   return {
     plannedUnits,
     doneUnits,
     ratio: plannedUnits ? doneUnits / plannedUnits : 0,
-    mealDone,
-    mealPlanned: day.meals.length,
-    mealMinutes: day.meals.reduce((a, m) => a + (m.done ? num(m.minutes) : 0), 0),
     cardioMinutes: Math.round(cardioMinutes),
     strengthMinutes: Math.round(strengthSeconds / 60),
     totalMinutes: Math.round(totalMinutes),
@@ -209,11 +182,10 @@ export const dayStats = (state, key) => summarize(resolveDay(state, key));
 
 export function isEmptyLog(log) {
   if (!log) return true;
-  const meals = Object.values(log.meals || {}).some((m) => m.done || num(m.minutes) > 0);
   const items = Object.values(log.items || {}).some((i) => (i.sets || []).some((s) => s.done));
   const extra = (log.extra || []).length > 0;
   const note = Boolean((log.note || '').trim()) || num(log.rpe) > 0;
-  return !(meals || items || extra || note);
+  return !(items || extra || note);
 }
 
 /** 连续打卡：今天还没练不算断，从昨天继续往前数。 */
@@ -256,7 +228,6 @@ export function monthStats(state, year, month) {
   const active = perDay.filter((d) => d.active);
   const perExercise = {};
   const weekday = Array.from({ length: 7 }, () => ({ minutes: 0, days: 0, done: 0, planned: 0 }));
-  const meals = {};
 
   for (const d of perDay) {
     const wd = weekdayIndex(parseKey(d.key));
@@ -269,15 +240,6 @@ export function monthStats(state, year, month) {
       const b = (perExercise[`${ex.exId}|${ex.unit}`] ||= { ...ex, value: 0, sets: 0 });
       b.value += ex.value;
       b.sets += ex.sets;
-    }
-    const day = resolveDay(state, d.key);
-    for (const m of day.meals) {
-      const b = (meals[m.id] ||= { id: m.id, label: m.label, done: 0, total: 0, minutes: 0 });
-      if (d.key <= today) b.total += 1;
-      if (m.done) {
-        b.done += 1;
-        b.minutes += m.minutes;
-      }
     }
   }
 
@@ -294,11 +256,9 @@ export function monthStats(state, year, month) {
     ratio: elapsed.length
       ? elapsed.reduce((a, k) => a + dayStats(state, k).ratio, 0) / elapsed.length
       : 0,
-    mealDone: perDay.reduce((a, d) => a + d.mealDone, 0),
-    mealPlanned: perDay.filter((d) => d.key <= today).reduce((a, d) => a + d.mealPlanned, 0),
     perfectDays: perDay.filter((d) => d.plannedUnits > 0 && d.doneUnits >= d.plannedUnits).length,
   };
-  return { year, month, keys, perDay, perExercise, weekday, meals, totals };
+  return { year, month, keys, perDay, perExercise, weekday, totals };
 }
 
 export function rangeTotals(state, keys) {

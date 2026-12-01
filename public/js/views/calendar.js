@@ -59,10 +59,8 @@ export function render(root) {
             const kind = KIND_META[day.kind] || KIND_META.rest;
             const full = st.plannedUnits > 0 && st.doneUnits >= st.plannedUnits;
             const future = key > today;
-            /* 与历史浏览页一致：只展示已完成的数据；有力量训练记录时只展示力量项，
-             * 否则展示全部餐后有氧项；全部列出，不做省略 */
+            /* 与历史浏览页一致：只展示已完成的数据；方块内展示全部已完成力量项，不做省略 */
             const strengthDone = day.items.filter((it) => it.type === 'strength' && it.sets.some((x) => x.done));
-            const cardioDone = day.meals.filter((m) => m.done);
             let doneLines = '';
             if (strengthDone.length) {
               doneLines = strengthDone
@@ -70,10 +68,6 @@ export function render(root) {
                   const n = it.sets.filter((x) => x.done).length;
                   return `<i title="${esc(`${it.name} ${n}组`)}">${esc(it.name)} ${n}组</i>`;
                 })
-                .join('');
-            } else if (cardioDone.length) {
-              doneLines = cardioDone
-                .map((m) => `<i title="${esc(`${m.label} ${m.minutes}分钟`)}">${esc(m.label)} ${m.minutes}′</i>`)
                 .join('');
             }
             return `<button class="cal-cell ${out ? 'out' : ''} ${future ? 'future' : ''} ${
@@ -103,7 +97,7 @@ export function render(root) {
     <section class="card" style="--i:2">
       <div class="card-head">
         <div><h3 class="card-title">${icon('chart', 18)}每日运动时长</h3>
-        <p class="card-sub">堆叠 = 餐后有氧 + 训练有氧 + 力量计时；虚线为每日目标</p></div>
+        <p class="card-sub">堆叠 = 训练有氧 + 力量计时；虚线为每日目标</p></div>
         <span class="badge" style="background:rgba(18,165,148,.14);color:var(--teal)">合计 ${fmtMinutes(ms.totals.totalMinutes)}</span>
       </div>
       ${dailyChart(ms.perDay, { goal: num(s.settings.goalMinutes, 45), id: 'cal' })}
@@ -139,23 +133,7 @@ export function openDayDrawer(key, { onChanged } = {}) {
       ${day.rpe ? `<span class="badge" style="background:rgba(124,92,255,.14);color:var(--violet)">强度 ${day.rpe}/5</span>` : ''}
     </div>
     <div>
-      <p class="eyebrow" style="margin-bottom:8px">餐后有氧</p>
-      ${
-        day.meals.length
-          ? day.meals
-              .map(
-                (m) => `<div class="meal-row ${m.done ? 'done' : ''}" style="margin-bottom:8px">
-              <div class="meal-ico">${icon(m.done ? 'check' : 'minus', 18)}</div>
-              <div><div class="meal-name">${esc(m.label)}</div>
-              <div class="meal-meta">${m.done ? `${esc(m.activity)} · ${m.minutes} 分钟` : '未记录'}</div></div>
-              <div></div>
-            </div>`,
-              )
-              .join('')
-          : '<div class="empty-mini">餐后有氧打卡已关闭</div>'
-      }
-    </div>
-    <div>
+
       <p class="eyebrow" style="margin-bottom:8px">训练明细</p>
       ${
         day.items.length
@@ -232,7 +210,7 @@ function exportCSV() {
   const ref = store.ui.month;
   const ms = monthStats(s, ref.getFullYear(), ref.getMonth());
   const rows = [
-    ['日期', '星期', '类型', '完成率', '餐后有氧(分钟)', '训练有氧+力量(分钟)', '总时长(分钟)', '力量组数', '动作明细', '主观强度', '备注'],
+    ['日期', '星期', '类型', '完成率', '总时长(分钟)', '力量组数', '动作明细', '主观强度', '备注'],
   ];
   for (const key of ms.keys) {
     const day = resolveDay(s, key);
@@ -245,8 +223,7 @@ function exportCSV() {
       WEEKDAYS[day.weekday],
       KIND_META[day.kind]?.label || '',
       `${Math.round(st.ratio * 100)}%`,
-      st.mealMinutes,
-      st.totalMinutes - st.mealMinutes,
+
       st.totalMinutes,
       st.strengthSets,
       detail,

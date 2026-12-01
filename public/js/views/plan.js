@@ -1,4 +1,4 @@
-/* DayTrace — 计划定制：周计划、动作库、餐后有氧设置 */
+/* DayTrace — 计划定制：周计划、动作库 */
 import { store } from '../store.js';
 import { api } from '../api.js';
 import { icon } from '../icons.js';
@@ -49,7 +49,7 @@ export function render(root) {
           return `<button class="day-card ${i === idx ? 'selected' : ''} ${i === weekdayIndex(new Date()) ? 'is-today' : ''}" data-action="select-day" data-day="${i}">
             <div class="dc-top"><span class="dc-wd">${WEEKDAYS[i]}</span><span class="dc-kind" style="background:${k.color}"></span></div>
             <div class="dc-title">${esc(d.title || k.label)}</div>
-            <div class="dc-list">${names.length ? names.slice(0, 3).map(esc).join('<br>') : '休息 / 只保留餐后有氧'}</div>
+            <div class="dc-list">${names.length ? names.slice(0, 3).map(esc).join('<br>') : '休息'}</div>
           </button>`;
         })
         .join('')}
@@ -90,7 +90,6 @@ export function render(root) {
           </div>
         </section>
 
-        ${mealSettings(s)}
       </div>
 
       <div class="side-sticky">
@@ -151,46 +150,6 @@ function planItem(it, i, total, map) {
   </div>`;
 }
 
-function mealSettings(s) {
-  const m = s.plan.meals;
-  return `<section class="card" style="--i:2">
-    <div class="card-head">
-      <div><h3 class="card-title">${icon('sunrise', 18)}每日餐后有氧</h3>
-      <p class="card-sub">适用于每一天，包括休息日</p></div>
-      <label class="switch"><input type="checkbox" data-action="meals-enabled" ${m.enabled ? 'checked' : ''} /><span class="track"></span></label>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
-      <div class="field"><label>每次下限（分钟）</label><input type="number" min="5" max="120" value="${num(m.min, 20)}" data-action="meals-field" data-field="min" data-fkey="mmin" /></div>
-      <div class="field"><label>每次上限（分钟）</label><input type="number" min="5" max="180" value="${num(m.max, 30)}" data-action="meals-field" data-field="max" data-fkey="mmax" /></div>
-    </div>
-    <div class="field" style="margin-bottom:12px">
-      <span class="field-label">时段</span>
-      <div class="slot-editor">
-        ${m.slots
-          .map(
-            (slot) => `<div class="slot-row">
-            <input type="text" value="${esc(slot.label)}" maxlength="10" data-action="slot-field" data-field="label" data-id="${esc(slot.id)}" data-fkey="sl-${esc(slot.id)}" aria-label="时段名称" />
-            <input type="text" value="${esc(slot.hint || '')}" maxlength="20" data-action="slot-field" data-field="hint" data-id="${esc(slot.id)}" data-fkey="sh-${esc(slot.id)}" aria-label="时间提示" />
-            <button class="icon-btn sm danger" data-action="slot-remove" data-id="${esc(slot.id)}" aria-label="删除时段">${icon('trash', 15)}</button>
-          </div>`,
-          )
-          .join('')}
-      </div>
-      <button class="btn ghost xs" data-action="slot-add" style="justify-self:start;margin-top:8px">${icon('plus', 14)}添加时段</button>
-    </div>
-    <div class="field">
-      <span class="field-label">可选运动方式（回车添加）</span>
-      <div class="row wrap" style="margin-bottom:8px">
-        ${m.activities
-          .map(
-            (a) => `<span class="chip tiny">${esc(a)}<button class="icon-btn bare sm" style="width:18px;height:18px" data-action="activity-remove" data-name="${esc(a)}" aria-label="移除 ${esc(a)}">${icon('close', 12)}</button></span>`,
-          )
-          .join('')}
-      </div>
-      <input type="text" placeholder="例如：椭圆机、跳绳（低冲击）" data-action="activity-add" data-fkey="act-add" maxlength="14" />
-    </div>
-  </section>`;
-}
 
 function libraryCard(s) {
   return `<section class="card" style="--i:2">
@@ -238,7 +197,7 @@ function bind(root) {
       card.querySelector('.dc-title').textContent = d.title || KIND_META[d.kind]?.label || '';
       card.querySelector('.dc-list').innerHTML = names.length
         ? names.slice(0, 3).map(esc).join('<br>')
-        : '休息 / 只保留餐后有氧';
+        : '休息';
       card.querySelector('.dc-kind').style.background = KIND_META[d.kind]?.color || 'var(--muted)';
     });
   };
@@ -352,30 +311,7 @@ function bind(root) {
         toast(`已删除「${ex.name}」`, { action: '撤销', onAction: () => store.undo() });
         break;
       }
-      case 'slot-add':
-        store.mutate((s) => {
-          s.plan.meals.slots.push({ id: uid('slot'), label: '加餐后', hint: '' });
-        });
-        break;
-      case 'slot-remove':
-        if (store.state.plan.meals.slots.length <= 1) {
-          toast('至少保留一个时段', { tone: 'danger' });
-          break;
-        }
-        store.checkpoint('删除时段');
-        store.mutate((s) => {
-          s.plan.meals.slots = s.plan.meals.slots.filter((x) => x.id !== btn.dataset.id);
-        });
-        toast('已删除时段', { action: '撤销', onAction: () => store.undo() });
-        break;
-      case 'activity-remove':
-        store.mutate((s) => {
-          s.plan.meals.activities = s.plan.meals.activities.filter((a) => a !== btn.dataset.name);
-          if (!s.plan.meals.activities.length) s.plan.meals.activities = ['室内健步走'];
-          if (!s.plan.meals.activities.includes(s.plan.meals.defaultActivity))
-            s.plan.meals.defaultActivity = s.plan.meals.activities[0];
-        });
-        break;
+
       case 'reset-week': {
         const ok = await confirmDialog({
           title: '恢复初始训练草案？',
@@ -423,17 +359,7 @@ function bind(root) {
         },
         { silent: true },
       );
-    } else if (action === 'meals-field') {
-      const v = clamp(num(el.value), 5, 180);
-      store.mutate((s) => (s.plan.meals[el.dataset.field] = v), { silent: true });
-    } else if (action === 'slot-field') {
-      store.mutate(
-        (s) => {
-          const slot = s.plan.meals.slots.find((x) => x.id === el.dataset.id);
-          if (slot) slot[el.dataset.field] = el.value;
-        },
-        { silent: true },
-      );
+
     }
   });
 
@@ -458,25 +384,7 @@ function bind(root) {
           it.max = num(ex.max);
         }
       });
-    } else if (action === 'meals-enabled') {
-      store.mutate((s) => (s.plan.meals.enabled = el.checked));
-      toast(el.checked ? '已开启每日餐后有氧' : '已关闭餐后有氧打卡', { duration: 2400 });
     }
-  });
-
-  root.addEventListener('keydown', (e) => {
-    const el = e.target.closest('[data-action="activity-add"]');
-    if (!el || e.key !== 'Enter') return;
-    e.preventDefault();
-    const v = el.value.trim();
-    if (!v) return;
-    if (store.state.plan.meals.activities.includes(v)) {
-      toast('已经存在了', { tone: 'danger', duration: 2000 });
-      return;
-    }
-    store.mutate((s) => s.plan.meals.activities.push(v));
-    audio.play('tick');
-    setTimeout(() => root.querySelector('[data-action="activity-add"]')?.focus(), 30);
   });
 
   /* 拖拽排序 */

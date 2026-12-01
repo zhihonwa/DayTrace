@@ -120,4 +120,3 @@ export const KIND_META = {
   rest: { label: '休息', color: 'var(--muted)', tint: 'rgba(107,127,121,.14)', icon: 'moon' },
 };
 
-export const MEAL_ICON = { breakfast: 'sunrise', lunch: 'sun', dinner: 'moon' };

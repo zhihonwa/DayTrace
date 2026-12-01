@@ -13,7 +13,7 @@ import {
 
   fmtMinutes,
   KIND_META,
-  MEAL_ICON,
+
   num,
   parseKey,
   relDay,
@@ -102,7 +102,7 @@ export function render(root) {
   const streak = streakInfo(s);
   const kind = KIND_META[day.kind] || KIND_META.rest;
   const rel = relDay(key);
-  const meals = s.plan.meals;
+
   const readonly = day.isPast;
 
   root.innerHTML = `<div class="view">
@@ -160,7 +160,7 @@ ${
 
     <div class="grid-2">
       <div class="stack">
-        ${meals.enabled ? mealCard(day, stats, meals, readonly) : ''}
+
         ${trainingCard(day, stats, readonly)}
         ${journalCard(day)}
         ${seniorCard()}
@@ -176,42 +176,6 @@ ${
   paint(root);
 }
 
-function mealCard(day, stats, meals, readonly) {
-  const target = `${meals.min}–${meals.max} 分钟`;
-  /* 历史浏览：只展示已完成的餐次，未完成的一并隐藏 */
-  const shownMeals = readonly ? day.meals.filter((m) => m.done) : day.meals;
-  return `<section class="card" style="--i:1">
-    <div class="card-head">
-      <div>
-        <h3 class="card-title">${icon('sunrise', 18)}餐后有氧</h3>
-        <p class="card-sub">每餐后 ${target} · ${esc(meals.activities.slice(0, 3).join(' / '))}</p>
-      </div>
-      <span class="badge" style="background:rgba(124,192,67,.16);color:var(--lime)" data-paint="meal-count">${stats.mealDone}/${stats.mealPlanned}</span>
-    </div>
-    ${
-      shownMeals.length
-        ? shownMeals
-            .map(
-              (m) => `<div class="meal-row done" data-meal="${esc(m.id)}">
-              <div class="meal-ico">${icon('check', 20)}</div>
-              <div class="meal-main">
-                <div class="meal-name">${esc(m.label)}</div>
-                <div class="meal-meta"><span>${esc(m.hint)}</span><span style="color:var(--teal);font-weight:700">已记录 ${m.minutes} 分钟</span></div>
-              </div>
-              <div></div>
-            </div>`,
-            )
-            .join('')
-        : '<div class="empty-mini">这一餐后还没记录</div>'
-    }
-    <div class="meal-summary">
-      <span class="muted" style="font-size:12.5px">今日餐后合计</span>
-      <div class="bar"><i data-paint="meal-bar" style="width:0%"></i></div>
-      <b class="tnum" data-paint="meal-mins" style="font-size:14px">${stats.mealMinutes}</b>
-      <span class="muted" style="font-size:12px">/ ${meals.min * day.meals.length}–${meals.max * day.meals.length} 分钟</span>
-    </div>
-  </section>`;
-}
 
 function trainingCard(day, stats, readonly) {
   const kind = KIND_META[day.kind] || KIND_META.rest;
@@ -237,7 +201,7 @@ function trainingCard(day, stats, readonly) {
           : `<div class="rest-day">
               <div class="rest-ico">${icon('moon', 28)}</div>
               <h4>今天是恢复日</h4>
-              <p>${esc(day.note || '恢复比硬练更重要。餐后散步照常，其余交给睡眠。')}</p>
+              <p>${esc(day.note || '恢复比硬练更重要，其余交给睡眠。')}</p>
               <button class="btn subtle sm" data-action="add-stretch">${icon('leaf', 16)}记录 10 分钟拉伸</button>
             </div>`
     }
@@ -369,10 +333,7 @@ function overviewCard(day, stats, streak, s) {
     <p class="card-sub">目标 ${goal} 分钟 · 连续 ${streak.current} 天</p></div></div>
     <div class="stack" style="gap:14px">
       <div>
-        <div class="spread" style="font-size:12.5px;margin-bottom:6px"><span class="muted">餐后有氧</span><b data-paint="ov-meal">${stats.mealDone}/${stats.mealPlanned}</b></div>
-        <div class="bar"><i data-paint="ov-meal-bar" style="width:0%"></i></div>
-      </div>
-      <div>
+
         <div class="spread" style="font-size:12.5px;margin-bottom:6px"><span class="muted">训练完成度</span><b data-paint="ov-items">${Math.round(stats.ratio * 100)}%</b></div>
         <div class="bar violet"><i data-paint="ov-items-bar" style="width:0%"></i></div>
       </div>
@@ -416,7 +377,7 @@ function paint(root) {
   const s = store.state;
   const day = resolveDay(s, store.ui.date);
   const st = summarize(day);
-  const meals = s.plan.meals;
+
   const set = (name, text) => {
     const el = root.querySelector(`[data-paint="${name}"]`);
     if (el) el.textContent = text;
@@ -441,12 +402,7 @@ function paint(root) {
     }
     if (numEl) numEl.innerHTML = `${Math.round(st.ratio * 100)}<tspan class="ring-pct">%</tspan>`;
   }
-  set('meal-count', `${st.mealDone}/${st.mealPlanned}`);
-  set('meal-mins', st.mealMinutes);
-  bar('meal-bar', meals.min * Math.max(1, st.mealPlanned) ? st.mealMinutes / (meals.min * Math.max(1, st.mealPlanned)) : 0);
   set('items-done', st.itemsDone);
-  set('ov-meal', `${st.mealDone}/${st.mealPlanned}`);
-  bar('ov-meal-bar', st.mealPlanned ? st.mealDone / st.mealPlanned : 0);
   set('ov-items', `${Math.round(st.ratio * 100)}%`);
   bar('ov-items-bar', st.ratio);
   set('ov-mins', fmtMinutes(st.totalMinutes));
@@ -467,21 +423,7 @@ function paint(root) {
       if (btn) btn.setAttribute('aria-pressed', String(sv.done));
     });
   }
-  for (const m of day.meals) {
-    const row = root.querySelector(`.meal-row[data-meal="${CSS.escape(m.id)}"]`);
-    if (!row) continue;
-    row.classList.toggle('done', m.done);
-    const chk = row.querySelector('.meal-check');
-    if (chk) {
-      chk.classList.toggle('on', m.done);
-      chk.setAttribute('aria-pressed', String(m.done));
-    }
-    const meta = row.querySelector('.meal-meta');
-    if (meta)
-      meta.innerHTML = `<span>${esc(m.hint)}</span>${
-        m.done ? `<span style="color:var(--teal);font-weight:700">已记录 ${m.minutes} 分钟</span>` : '<span>还没动一动</span>'
-      }`;
-  }
+
 }
 
 
@@ -536,45 +478,7 @@ function bind(root) {
         location.hash = '#/plan';
         break;
 
-      case 'meal-toggle': {
-        const slot = btn.dataset.slot;
-        const day = getDay();
-        const m = day.meals.find((x) => x.id === slot);
-        if (!m) break;
-        const nextDone = !m.done;
-        const minutes = nextDone ? m.minutes || num(store.state.plan.meals.min, 20) : m.minutes;
-        store.mutate(
-          (s) => {
-            const log = ensureLog(s, key());
-            log.meals[slot] = { done: nextDone, minutes, activity: m.activity, ts: Date.now() };
-          },
-          { silent: true },
-        );
-        const input = root.querySelector(`input[data-action="meal-minutes"][data-slot="${CSS.escape(slot)}"]`);
-        if (input) input.value = minutes;
-        audio.play(nextDone ? 'check' : 'uncheck');
-        afterChange(root, { celebrateIfFull: nextDone });
-        break;
-      }
-      case 'meal-step': {
-        const slot = btn.dataset.slot;
-        const day = getDay();
-        const m = day.meals.find((x) => x.id === slot);
-        const next = clamp(num(m.minutes) + num(btn.dataset.delta), 0, 240);
-        store.mutate(
-          (s) => {
-            const log = ensureLog(s, key());
-            const cur = log.meals[slot] || { done: false, activity: m.activity };
-            log.meals[slot] = { ...cur, minutes: next, done: next > 0 ? true : cur.done, ts: Date.now() };
-          },
-          { silent: true },
-        );
-        const input = root.querySelector(`input[data-action="meal-minutes"][data-slot="${CSS.escape(slot)}"]`);
-        if (input) input.value = next;
-        audio.play('tick');
-        afterChange(root);
-        break;
-      }
+
       case 'set-toggle': {
         const it = findItem(btn.dataset.item);
         if (!it) break;
@@ -713,14 +617,7 @@ function bind(root) {
         store.checkpoint('一键完成');
         store.mutate((s) => {
           const log = ensureLog(s, key());
-          for (const m of day.meals) {
-            log.meals[m.id] = {
-              done: true,
-              minutes: num(m.minutes) || num(s.plan.meals.min, 20),
-              activity: m.activity,
-              ts: Date.now(),
-            };
-          }
+
           for (const it of day.items) {
             const sets = it.sets.map((x, i) => ({ v: num(x.v) || defaultValue(it, i), done: true }));
             if (it.extra) {
@@ -753,10 +650,7 @@ function bind(root) {
         store.checkpoint('照抄昨天');
         store.mutate((s) => {
           const log = ensureLog(s, key());
-          for (const m of day.meals) {
-            const src = prev.meals.find((x) => x.id === m.id);
-            if (src?.done) log.meals[m.id] = { done: true, minutes: src.minutes, activity: src.activity, ts: Date.now() };
-          }
+
           for (const it of day.items) {
             const src = prev.items.find((x) => x.exId === it.exId);
             if (!src) continue;
@@ -797,21 +691,7 @@ function bind(root) {
     const el = e.target.closest('[data-action]');
     if (!el) return;
     const action = el.dataset.action;
-    if (action === 'meal-minutes') {
-      const slot = el.dataset.slot;
-      const v = clamp(num(el.value), 0, 240);
-      const day = getDay();
-      const m = day.meals.find((x) => x.id === slot);
-      store.mutate(
-        (s) => {
-          const log = ensureLog(s, key());
-          const cur = log.meals[slot] || { done: false, activity: m?.activity };
-          log.meals[slot] = { ...cur, minutes: v, done: v > 0 ? true : cur.done, ts: Date.now() };
-        },
-        { silent: true },
-      );
-      paint(root);
-    } else if (action === 'set-value') {
+    if (action === 'set-value') {
       const it = findItem(el.dataset.item);
       if (!it) return;
       const idx = num(el.dataset.idx);
@@ -839,17 +719,7 @@ function bind(root) {
         store.ui.date = el.value;
         render(root);
       }
-    } else if (el.dataset.action === 'meal-activity') {
-      const slot = el.dataset.slot;
-      const day = getDay();
-      const m = day.meals.find((x) => x.id === slot);
-      store.mutate(
-        (s) => {
-          const log = ensureLog(s, key());
-          log.meals[slot] = { done: m.done, minutes: m.minutes, activity: el.value, ts: Date.now() };
-        },
-        { silent: true },
-      );
+
     }
   });
 }

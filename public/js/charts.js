@@ -2,7 +2,7 @@
 import { esc, fmtMinutes, num, pad2, parseKey } from './util.js';
 
 const C = {
-  meal: '#8FD14F',
+
   cardio: '#12A594',
   strength: '#7C5CFF',
   line: '#E4572E',
@@ -47,12 +47,10 @@ export function dailyChart(perDay, { goal = 45, id = 'd' } = {}) {
   let bars = '';
   perDay.forEach((d, i) => {
     const cx = pad.l + bw * i + bw / 2;
-    const meal = num(d.mealMinutes);
-    const train = Math.max(0, num(d.cardioMinutes) - meal);
+    const train = num(d.cardioMinutes);
     const strength = num(d.strengthMinutes);
     let acc = 0;
     const parts = [
-      { v: meal, fill: C.meal, name: '餐后有氧' },
       { v: train, fill: C.cardio, name: '训练有氧' },
       { v: strength, fill: `url(#hatch-${id})`, name: '力量计时' },
     ];
@@ -76,7 +74,7 @@ export function dailyChart(perDay, { goal = 45, id = 'd' } = {}) {
     bars += `<rect class="c-hit" x="${(pad.l + bw * i).toFixed(1)}" y="${pad.t}" width="${bw.toFixed(
       1,
     )}" height="${ih}" fill="transparent" ${tip(
-      `${d.key} · ${fmtMinutes(d.totalMinutes)}（餐后 ${Math.round(meal)} / 训练 ${Math.round(train)} / 力量 ${Math.round(
+      `${d.key} · ${fmtMinutes(d.totalMinutes)}（训练 ${Math.round(train)} / 力量 ${Math.round(
         strength,
       )}）· 完成 ${Math.round(d.ratio * 100)}%`,
     )}/>`;
@@ -103,7 +101,7 @@ export function dailyChart(perDay, { goal = 45, id = 'd' } = {}) {
     <path d="${path}" fill="none" stroke="${C.line}" stroke-width="2.2" stroke-linejoin="round" opacity=".9"/>
   </svg></div>
   <div class="legend">
-    <span><i style="background:${C.meal}"></i>餐后有氧</span>
+
     <span><i style="background:${C.cardio}"></i>训练有氧</span>
     <span><i class="hatch"></i>力量计时</span>
     <span><i class="dash" style="border-color:${C.line}"></i>7 日均值</span>
