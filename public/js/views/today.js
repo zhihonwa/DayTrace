@@ -11,7 +11,7 @@ import {
   dateKey,
   esc,
 
-  fmtMinutes,
+
   KIND_META,
 
   num,
@@ -151,8 +151,7 @@ ${
         </div>
       </div>
       <div class="hero-actions">
-        <button class="btn accent sm" data-action="complete-all" ${readonly ? 'disabled title="历史日期不可操作"' : ''}>${icon('check', 16)}一键完成今天</button>
-        <button class="btn ghost sm" data-action="copy-yesterday" ${readonly ? 'disabled title="历史日期不可操作"' : ''}>${icon('copy', 16)}照抄昨天</button>
+
         <button class="btn ghost sm" data-action="goto-plan-day" ${readonly ? 'disabled title="历史日期不可操作"' : ''}>${icon('plan', 16)}调整这天计划</button>
         <button class="btn ghost sm" data-action="clear-day" ${readonly ? 'disabled title="历史日期不可操作"' : ''}>${icon('reset', 16)}清空记录</button>
       </div>
@@ -333,19 +332,11 @@ function overviewCard(day, stats, streak, s) {
     <p class="card-sub">目标 ${goal} 分钟 · 连续 ${streak.current} 天</p></div></div>
     <div class="stack" style="gap:14px">
       <div>
-
         <div class="spread" style="font-size:12.5px;margin-bottom:6px"><span class="muted">训练完成度</span><b data-paint="ov-items">${Math.round(stats.ratio * 100)}%</b></div>
         <div class="bar violet"><i data-paint="ov-items-bar" style="width:0%"></i></div>
       </div>
-      <div>
-        <div class="spread" style="font-size:12.5px;margin-bottom:6px"><span class="muted">记录时长</span><b data-paint="ov-mins">${fmtMinutes(stats.totalMinutes)}</b></div>
-        <div class="bar amber"><i data-paint="ov-mins-bar" style="width:0%"></i></div>
-      </div>
-      <div class="row" style="gap:8px;padding-top:4px;border-top:1px dashed var(--line)">
-        ${icon('flame', 18, 'flame-ico')}
-        <span style="font-size:13px">最长连续 <b>${streak.best}</b> 天</span>
-        <div class="grow"></div>
-        <span class="muted" style="font-size:11.5px">${stats.active ? '今天已打卡' : '今天还没开始'}</span>
+      <div class="spread" style="font-size:12.5px">
+        <span class="muted">${stats.active ? '今天已打卡' : '今天还没开始'}</span>
       </div>
     </div>
   </section>`;
@@ -357,11 +348,24 @@ function weekCard(s, key) {
   const cells = Array.from({ length: 7 }, (_, i) => {
     const d = addDays(monday, i);
     const k = dateKey(d);
-    const st = summarize(resolveDay(s, k));
+    const future = k > dateKey();
+    /* 与月历一致：方块内展示当日已完成力量项，未完成一律隐藏 */
+    const day = resolveDay(s, k);
+    const strengthDone = day.items.filter((it) => it.type === 'strength' && it.sets.some((x) => x.done));
+    const doneLines = strengthDone.length
+      ? strengthDone
+          .map((it) => {
+            const n = it.sets.filter((x) => x.done).length;
+            return `<i title="${esc(`${it.name} ${n}组`)}">${esc(it.name)} ${n}组</i>`;
+          })
+          .join('')
+      : '';
     return `<button class="wm-cell ${k === key ? 'selected' : ''} ${k === dateKey() ? 'today' : ''}" data-action="pick-date" data-date="${k}">
       <div class="wm-name">${WEEKDAYS[i].replace('周', '')}</div>
       <div class="wm-num">${d.getDate()}</div>
-      <div class="wm-dot" style="${st.active ? `background:${st.ratio >= 1 ? 'var(--lime)' : 'var(--teal)'}` : ''}"></div>
+      <div class="wm-body">
+        ${doneLines ? `<span class="wm-done">${doneLines}</span>` : `<span class="wm-min">${future ? '' : '—'}</span>`}
+      </div>
     </button>`;
   }).join('');
   return `<section class="card" style="--i:3">
@@ -405,8 +409,7 @@ function paint(root) {
   set('items-done', st.itemsDone);
   set('ov-items', `${Math.round(st.ratio * 100)}%`);
   bar('ov-items-bar', st.ratio);
-  set('ov-mins', fmtMinutes(st.totalMinutes));
-  bar('ov-mins-bar', st.totalMinutes / Math.max(1, num(s.settings.goalMinutes, 45)));
+
 
   for (const it of day.items) {
     const el = root.querySelector(`.ex-item[data-item="${CSS.escape(it.itemId)}"]`);
@@ -611,61 +614,7 @@ function bind(root) {
         });
         break;
       }
-      case 'complete-all': {
-        const day = getDay();
-        if (day.isPast) break;
-        store.checkpoint('一键完成');
-        store.mutate((s) => {
-          const log = ensureLog(s, key());
 
-          for (const it of day.items) {
-            const sets = it.sets.map((x, i) => ({ v: num(x.v) || defaultValue(it, i), done: true }));
-            if (it.extra) {
-              const rec = log.extra.find((x) => x.id === it.itemId);
-              if (rec) rec.sets = sets;
-            } else {
-              log.items[it.itemId] = {
-                exId: it.exId, name: it.name, type: it.type, color: it.color,
-                mode: it.mode, unit: it.unit, target: it.target, sets, ts: Date.now(),
-              };
-            }
-          }
-        });
-        audio.play('complete');
-        celebrate(root.querySelector('.hero-ring'));
-        toast('今天全部标记完成', { tone: 'success', action: '撤销', onAction: () => { store.undo(); render(root); } });
-        break;
-      }
-      case 'copy-yesterday': {
-        if (getDay().isPast) break;
-        const prevKey = dateKey(addDays(parseKey(key()), -1));
-        const prev = resolveDay(store.state, prevKey);
-        const prevStats = summarize(prev);
-        if (!prevStats.active) {
-          toast('昨天没有记录可以照抄', { tone: 'danger' });
-          audio.play('error');
-          break;
-        }
-        const day = getDay();
-        store.checkpoint('照抄昨天');
-        store.mutate((s) => {
-          const log = ensureLog(s, key());
-
-          for (const it of day.items) {
-            const src = prev.items.find((x) => x.exId === it.exId);
-            if (!src) continue;
-            const sets = it.sets.map((x, i) => ({
-              v: num(src.sets[i]?.v) || num(x.v) || defaultValue(it, i),
-              done: Boolean(src.sets[i]?.done),
-            }));
-            writeItem(s, key(), it, sets);
-          }
-          if (prev.rpe) log.rpe = prev.rpe;
-        });
-        toast('已按昨天的记录填好今天', { tone: 'success', action: '撤销', onAction: () => { store.undo(); render(root); } });
-        audio.play('check');
-        break;
-      }
       case 'clear-day': {
         if (getDay().isPast) break;
         const ok = await confirmDialog({

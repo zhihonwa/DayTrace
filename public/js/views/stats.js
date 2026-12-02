@@ -2,24 +2,18 @@
 import { store } from '../store.js';
 import { icon } from '../icons.js';
 import { audio } from '../audio.js';
-import { achievements, heatmapWeeks, monthStats, monthlySeries, rangeTotals, streakInfo } from '../stats.js';
-import { hbars, heatmap, monthCompare, sparkline, trendChart, weekdayChart } from '../charts.js';
-import { addMonths, esc, fmtMinutes, monthLabel, parseKey } from '../util.js';
+import { monthStats } from '../stats.js';
+import { hbars, sparkline } from '../charts.js';
+import { addMonths, esc, monthLabel } from '../util.js';
 
 export function render(root) {
   const s = store.state;
   const ref = store.ui.month;
   const ms = monthStats(s, ref.getFullYear(), ref.getMonth());
-  const streak = streakInfo(s);
-  const all = rangeTotals(s, Object.keys(s.logs || {}));
   const exRows = Object.values(ms.perExercise)
     .sort((a, b) => b.value - a.value)
     .map((e) => ({ ...e }));
 
-  const trend = ms.perDay.map((d) => ({ label: `${parseKey(d.key).getDate()} 日`, value: d.totalMinutes }));
-  const series = monthlySeries(s, 6, ref);
-  const hm = heatmapWeeks(s, 14);
-  const ach = achievements(s);
   const empty = ms.totals.activeDays === 0;
 
   root.innerHTML = `<div class="view">
@@ -45,22 +39,8 @@ export function render(root) {
 
     <div class="kpi-row" style="margin-bottom:16px">
       ${kpi('本月打卡', ms.totals.activeDays, '天', `已过 ${ms.totals.elapsedDays} 天`, 'var(--teal)', 'calendar', ms.perDay.map((d) => (d.active ? 1 : 0)))}
-      ${kpi('有氧时长', ms.totals.cardioMinutes, '分钟', fmtMinutes(ms.totals.cardioMinutes), 'var(--lime)', 'wave', ms.perDay.map((d) => d.cardioMinutes))}
       ${kpi('力量组数', ms.totals.strengthSets, '组', `动作累计 ${ms.totals.reps} 次`, 'var(--coral)', 'dumbbell', ms.perDay.map((d) => d.strengthSets))}
-
-      ${kpi('历史累计', all.minutes, '分钟', `共 ${Object.keys(s.logs || {}).length} 天有记录`, 'var(--violet)', 'bolt', series.map((x) => x.minutes))}
     </div>
-
-    <section class="card" style="--i:1;margin-bottom:16px">
-      <div class="card-head">
-        <div><h3 class="card-title">${icon('chart', 18)}每日时长趋势</h3>
-        <p class="card-sub">单位：分钟 · 训练计时</p></div>
-        <span class="badge" style="background:rgba(18,165,148,.14);color:var(--teal)">日均 ${
-          ms.totals.elapsedDays ? Math.round(ms.totals.totalMinutes / ms.totals.elapsedDays) : 0
-        } 分钟</span>
-      </div>
-      ${trendChart(trend, { id: 'st', unit: '分钟' })}
-    </section>
 
     <div class="grid-2" style="margin-bottom:16px">
       <section class="card" style="--i:2">
@@ -72,48 +52,6 @@ export function render(root) {
       </section>
 
     </div>
-
-    <div class="grid-2" style="margin-bottom:16px">
-      <section class="card" style="--i:2">
-        <div class="card-head"><div><h3 class="card-title">${icon('calendar', 18)}星期分布</h3>
-        <p class="card-sub">看看哪天最容易偷懒</p></div></div>
-        ${weekdayChart(ms.weekday)}
-      </section>
-      <section class="card" style="--i:3">
-        <div class="card-head"><div><h3 class="card-title">${icon('chart', 18)}近 6 个月</h3>
-        <p class="card-sub">柱高 = 总时长（分钟）</p></div></div>
-        ${monthCompare(series)}
-      </section>
-    </div>
-
-    <section class="card" style="--i:2;margin-bottom:16px">
-      <div class="card-head">
-        <div><h3 class="card-title">${icon('grid', 18)}近 14 周热力图</h3>
-        <p class="card-sub">颜色越深，当天完成度越高</p></div>
-        <span class="badge" style="background:rgba(242,160,61,.16);color:var(--warn)">${icon('flame', 13)}连续 ${streak.current} 天 · 最长 ${streak.best} 天</span>
-      </div>
-      ${heatmap(hm)}
-    </section>
-
-    <section class="card" style="--i:3">
-      <div class="card-head"><div><h3 class="card-title">${icon('sparkles', 18)}里程碑</h3>
-      <p class="card-sub">达成 ${ach.filter((a) => a.done).length}/${ach.length}</p></div></div>
-      <div class="ach-grid">
-        ${ach
-          .map(
-            (a) => `<div class="ach ${a.done ? 'done' : ''}">
-          <div class="ach-ico" style="color:${a.color}">${icon(a.icon, 19)}</div>
-          <div class="grow">
-            <b>${esc(a.name)}</b>
-            <p>${esc(a.desc)}</p>
-            <div class="bar amber"><i style="width:${Math.round(a.progress * 100)}%"></i></div>
-            <p style="margin-top:4px">${Math.round(a.value)} / ${a.target}${a.done ? ' · 已达成' : ''}</p>
-          </div>
-        </div>`,
-          )
-          .join('')}
-      </div>
-    </section>
   </div>`;
 
   bind(root);

@@ -1,6 +1,6 @@
 {
   "name": "daytrace",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "DayTrace — 密码保护的个人运动计划与打卡应用（Cloudflare Pages + Functions + KV）",
   "type": "module",

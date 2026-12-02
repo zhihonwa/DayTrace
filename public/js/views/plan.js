@@ -47,7 +47,7 @@ export function render(root) {
           const k = KIND_META[d.kind] || KIND_META.rest;
           const names = (d.items || []).map((it) => map[it.exId]?.name || '未知动作');
           return `<button class="day-card ${i === idx ? 'selected' : ''} ${i === weekdayIndex(new Date()) ? 'is-today' : ''}" data-action="select-day" data-day="${i}">
-            <div class="dc-top"><span class="dc-wd">${WEEKDAYS[i]}</span><span class="dc-kind" style="background:${k.color}"></span></div>
+            <div class="dc-top"><span class="dc-wd">${WEEKDAYS[i]}</span></div>
             <div class="dc-title">${esc(d.title || k.label)}</div>
             <div class="dc-list">${names.length ? names.slice(0, 3).map(esc).join('<br>') : '休息'}</div>
           </button>`;
@@ -198,7 +198,7 @@ function bind(root) {
       card.querySelector('.dc-list').innerHTML = names.length
         ? names.slice(0, 3).map(esc).join('<br>')
         : '休息';
-      card.querySelector('.dc-kind').style.background = KIND_META[d.kind]?.color || 'var(--muted)';
+
     });
   };
 

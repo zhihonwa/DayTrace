@@ -3,14 +3,14 @@ import { store } from '../store.js';
 import { icon } from '../icons.js';
 import { audio } from '../audio.js';
 import { openDrawer, toast, confirmDialog } from '../components.js';
-import { dayStats, monthStats, resolveDay, streakInfo, summarize } from '../stats.js';
-import { dailyChart, sparkline } from '../charts.js';
+import { dayStats, monthStats, resolveDay, summarize } from '../stats.js';
+import { sparkline } from '../charts.js';
 import {
   addMonths,
   dateKey,
   download,
   esc,
-  fmtMinutes,
+
   KIND_META,
   monthLabel,
   monthMatrix,
@@ -27,7 +27,7 @@ export function render(root) {
   const year = ref.getFullYear();
   const month = ref.getMonth();
   const ms = monthStats(s, year, month);
-  const streak = streakInfo(s);
+
   const cells = monthMatrix(year, month);
   const today = dateKey();
 
@@ -74,7 +74,7 @@ export function render(root) {
               key === today ? 'today' : ''
             } ${st.active ? 'active' : ''} ${full ? 'full' : ''}" data-action="open-day" data-date="${key}"
               aria-label="${key} 已完成 ${st.doneUnits} 项">
-              <span class="cal-kind" style="background:${kind.color}"></span>
+
               <span class="cal-num">${d.getDate()}</span>
               <span class="cal-body">
                 ${doneLines ? `<span class="cal-done">${doneLines}</span>` : `<span class="cal-min">${future ? '' : '—'}</span>`}
@@ -88,20 +88,9 @@ export function render(root) {
 
     <div class="kpi-row" style="margin-bottom:16px">
       ${kpi('打卡天数', ms.totals.activeDays, '天', `本月共 ${ms.totals.totalDays} 天`, 'var(--teal)', 'calendar', ms.perDay.map((d) => (d.active ? 1 : 0)))}
-      ${kpi('有氧时长', ms.totals.cardioMinutes, '分钟', fmtMinutes(ms.totals.cardioMinutes), 'var(--lime)', 'wave', ms.perDay.map((d) => d.cardioMinutes))}
       ${kpi('力量组数', ms.totals.strengthSets, '组', `累计 ${ms.totals.reps} 次动作`, 'var(--coral)', 'dumbbell', ms.perDay.map((d) => d.strengthSets))}
       ${kpi('平均完成率', Math.round(ms.totals.ratio * 100), '%', `${ms.totals.perfectDays} 天全部完成`, 'var(--violet)', 'target', ms.perDay.map((d) => d.ratio * 100))}
-      ${kpi('当前连续', streak.current, '天', `最长 ${streak.best} 天`, 'var(--amber)', 'flame', ms.perDay.map((d) => (d.active ? 1 : 0)))}
     </div>
-
-    <section class="card" style="--i:2">
-      <div class="card-head">
-        <div><h3 class="card-title">${icon('chart', 18)}每日运动时长</h3>
-        <p class="card-sub">堆叠 = 训练有氧 + 力量计时；虚线为每日目标</p></div>
-        <span class="badge" style="background:rgba(18,165,148,.14);color:var(--teal)">合计 ${fmtMinutes(ms.totals.totalMinutes)}</span>
-      </div>
-      ${dailyChart(ms.perDay, { goal: num(s.settings.goalMinutes, 45), id: 'cal' })}
-    </section>
   </div>`;
 
   bind(root);

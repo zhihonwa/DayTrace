@@ -458,20 +458,24 @@ main.shell {
 
 /* ---------- 迷你周视图 ---------- */
 .week-mini { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.wm-cell { padding: 8px 4px; border-radius: 13px; border: 1px solid var(--line-2); background: var(--surface-2); text-align: center; transition: all 0.18s var(--ease); }
+.wm-cell { padding: 8px 4px; border-radius: 13px; border: 1px solid var(--line-2); background: var(--surface-2); text-align: center; transition: all 0.18s var(--ease); min-height: 62px; display: flex; flex-direction: column; }
 .wm-cell:hover { transform: translateY(-2px); border-color: rgba(18, 165, 148, 0.45); }
 .wm-cell.today { border-color: var(--amber); box-shadow: 0 0 0 2px rgba(242, 160, 61, 0.18); }
 .wm-cell.selected { background: linear-gradient(135deg, var(--pine-2), var(--pine)); color: var(--pine-ink); border-color: transparent; }
 .wm-name { font-size: 10.5px; opacity: 0.75; font-weight: 650; }
 .wm-num { font-size: 14px; font-weight: 750; font-variant-numeric: tabular-nums; }
-.wm-dot { width: 6px; height: 6px; border-radius: 50%; margin: 4px auto 0; background: rgba(15, 61, 51, 0.16); }
-.wm-cell.selected .wm-dot { background: rgba(255, 255, 255, 0.3); }
+.wm-body { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; min-height: 0; }
+.wm-done { display: grid; gap: 2px; }
+.wm-done i { font-style: normal; font-size: 9.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wm-cell.selected .wm-done i { color: rgba(255, 255, 255, 0.85); }
+.wm-min { font-size: 10.5px; color: var(--muted); font-weight: 650; }
 
 /* ---------- 计划编辑 ---------- */
 .week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
 .day-card {
   padding: 13px 12px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface);
   text-align: left; transition: all 0.22s var(--ease); position: relative; overflow: hidden; min-height: 116px;
+  display: flex; flex-direction: column;
 }
 .day-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); border-color: rgba(18, 165, 148, 0.4); }
 .day-card.selected { border-color: transparent; background: linear-gradient(150deg, var(--pine-2), var(--pine)); color: var(--pine-ink); box-shadow: 0 12px 30px rgba(15, 61, 51, 0.26); }
@@ -480,7 +484,6 @@ main.shell {
 .day-card .dc-title { font-size: 12.5px; font-weight: 650; margin-bottom: 6px; }
 .day-card .dc-list { font-size: 11px; color: var(--muted); line-height: 1.5; }
 .day-card.selected .dc-list { color: rgba(255, 255, 255, 0.72); }
-.day-card .dc-kind { width: 8px; height: 8px; border-radius: 50%; }
 .day-card.is-today::after { content: '今天'; position: absolute; right: 10px; bottom: 9px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--amber); }
 .day-card.selected.is-today::after { color: #ffd08a; }
 
@@ -534,9 +537,8 @@ main.shell {
 .cal-cell.full { background: linear-gradient(160deg, var(--pine-2), var(--pine)); border-color: transparent; color: var(--pine-ink); }
 .cal-cell.full .cal-min, .cal-cell.full .cal-num { color: var(--pine-ink); }
 .cal-num { font-size: 14px; font-weight: 750; font-variant-numeric: tabular-nums; }
-.cal-kind { position: absolute; right: 7px; top: 7px; width: 7px; height: 7px; border-radius: 50%; }
 .cal-min { font-size: 10.5px; color: var(--muted); font-weight: 650; }
-.cal-body { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; min-height: 0; }
+.cal-body { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; gap: 2px; min-height: 0; }
 .cal-done { display: grid; gap: 2px; }
 .cal-done i { font-style: normal; font-size: 9.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal-cell.full .cal-done i { color: var(--pine-ink); opacity: 0.85; }
@@ -556,20 +558,6 @@ main.shell {
 .kpi .spark { position: absolute; right: 12px; bottom: 10px; opacity: 0.65; }
 
 /* ---------- 图表 ---------- */
-.chart-scroll { overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
-.chart { width: 100%; min-width: 520px; height: auto; display: block; color: var(--ink); }
-.chart .c-axis { font-size: 11px; fill: var(--muted); font-family: var(--font); }
-.chart .c-note { font-size: 11px; font-weight: 700; font-family: var(--font); }
-.chart .c-grid { stroke: currentColor; stroke-opacity: 0.1; stroke-width: 1; }
-.chart .c-hit:hover { fill: rgba(18, 165, 148, 0.09); }
-.heatmap .hm-cell { transition: transform 0.15s var(--ease); }
-.heatmap .hm-cell:hover { stroke: var(--ink); stroke-width: 1.5; }
-.legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; color: var(--muted); align-items: center; }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.legend i { width: 11px; height: 11px; border-radius: 4px; display: inline-block; }
-.legend i.hatch { background: repeating-linear-gradient(45deg, #7c5cff, #7c5cff 2px, rgba(255, 255, 255, 0.65) 2px, rgba(255, 255, 255, 0.65) 4px); }
-.legend i.dash { height: 0; border-top: 2px dashed; border-radius: 0; width: 14px; }
-.hm-legend i { width: 13px; height: 13px; }
 
 .hbars { display: grid; gap: 12px; }
 .hbar-head { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 5px; }
@@ -588,35 +576,6 @@ main.shell {
 .ring-arc { transition: stroke-dashoffset 0.7s var(--ease); }
 
 
-.wd-chart, .mc-chart { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; }
-.mc-chart { grid-template-columns: repeat(6, 1fr); }
-.wd-col, .mc-col { text-align: center; }
-.wd-bar-wrap { height: 108px; display: flex; align-items: flex-end; }
-.mc-bar-wrap { height: 120px; display: flex; align-items: flex-end; }
-.wd-bar, .mc-bar { width: 100%; border-radius: 8px 8px 4px 4px; transition: height 0.6s var(--ease); min-height: 3px; }
-.wd-val, .mc-val { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
-.wd-name, .mc-name { font-size: 12px; font-weight: 650; margin-top: 6px; }
-.mc-sub { font-size: 10.5px; color: var(--muted); }
-
-.chart-tip {
-  position: fixed; left: 0; top: 0; z-index: 120; pointer-events: none; opacity: 0;
-  padding: 7px 11px; border-radius: 11px; background: var(--pine); color: var(--pine-ink);
-  font-size: 12px; font-weight: 600; box-shadow: var(--shadow-2); transition: opacity 0.14s; max-width: 280px;
-}
-.chart-tip.in { opacity: 1; }
-
-.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
-.ach {
-  display: flex; gap: 12px; padding: 13px; border-radius: 16px; border: 1px solid var(--line-2);
-  background: var(--surface-2); transition: all 0.2s var(--ease);
-}
-.ach:hover { transform: translateY(-2px); box-shadow: var(--shadow-1); }
-.ach.done { background: linear-gradient(135deg, rgba(242, 160, 61, 0.16), rgba(124, 192, 67, 0.12)); border-color: rgba(242, 160, 61, 0.35); }
-.ach-ico { width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); flex: none; }
-.ach.done .ach-ico { background: linear-gradient(135deg, #ffc884, var(--amber)); color: #40260a; border-color: transparent; }
-.ach b { font-size: 13.5px; }
-.ach p { font-size: 11.5px; color: var(--muted); }
-.ach .bar { margin-top: 6px; height: 5px; }
 
 /* ---------- 抽屉 / 模态 / Toast ---------- */
 .layer { position: fixed; inset: 0; z-index: 100; }
@@ -780,6 +739,10 @@ main.shell {
   .cal-num { font-size: 12.5px; }
   .cal-min { font-size: 9.5px; }
   .cal-done i { font-size: 8.5px; }
+  .wm-cell { min-height: 56px; padding: 6px 3px; }
+  .wm-num { font-size: 12.5px; }
+  .wm-min { font-size: 9.5px; }
+  .wm-done i { font-size: 8.5px; }
   .kpi-value { font-size: 23px; }
   .plan-item { grid-template-columns: auto 1fr; }
   .plan-item > .row:last-child { grid-column: 1 / -1; justify-content: flex-end; }

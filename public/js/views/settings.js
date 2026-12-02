@@ -116,7 +116,7 @@ export function openSettings({ onLock } = {}) {
 
   const drawer = openDrawer({
     title: '设置',
-    subtitle: 'DayTrace v1.0 · 数据只属于你',
+    subtitle: 'DayTrace v1.1 · 数据只属于你',
     body,
     onMount: ({ root, close }) => {
       const rerender = () => {
